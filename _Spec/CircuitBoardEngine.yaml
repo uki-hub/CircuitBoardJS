@@ -1,0 +1,99 @@
+CircuitBoardEnginveVersion: 4
+
+concept:
+  - THE DATA VISUAL THE VIEW AND LOGIC. MAKE THIS SHIT CENTRALIZED AF
+
+properties:
+  - boardInfo:
+    type: BoardInfoModel
+
+  - components:
+    type: ComponentModel[]
+
+functions:
+  - constructor:
+    param: (BoardInfoModel board)
+
+  - calculateNearestGrid:
+    param: (number x, number y )
+    return: PositionModel;
+    desc: calculate nearest grid by x y
+
+  - connectCable:
+    param:
+    return:
+    desc: connect multiple cables to became one id
+    condition:
+      - only run this if receive mouseUp and mouseDown, pointer pos must be at the endpoint of the cable
+
+  - runComponentLogic:
+    param: (void[] actions, componentState state)
+    return: ComponentStateModel
+    desc: run the logic of the component and return its result as ComponentState
+
+  - whenCabling:
+    param: (PositionModel pointerPos)
+    return: PositionModel
+    desc: move cable when cabling
+
+  - whenComponentMove:
+    desc: make the connected cables follow the pin
+
+  - connectPin:
+    desc: 
+
+types:
+  - ComponentEventType: click | mouseDown | mouseUp
+
+baseModels:
+  - BaseComponentStateModel:
+      active: boolean
+
+  - BaseComponentPromptModel:
+      hapus: void
+
+models:
+  - BoardInfoModel:
+      width: number
+      height: number
+      gridSize: number
+
+  - PositionModel:
+      x: number
+      y: number
+
+  - CableModel:
+      id: string
+      isRoot: boolean
+      active: boolean
+      from: PositionModel
+      to: PositionModel
+      cables: CableModel[]
+
+  - ComponentModel<S, P>:
+      generic:
+        - S extends BaseComponentStateModel
+        - P extends BaseComponentPromptModel
+
+      id: string
+      displayName: string
+      width: number
+      height: number
+      pos: PositionModel
+      pins: PinConnectorModel[]
+      logic: S(S state)
+      event: Record<ComponentEventType, S(S state)>
+      state: S
+      prompt: P
+
+  - PinConnectorModel:
+      id: string
+      pos: PositionModel
+      connected: boolean
+      active: connected
+      connectedSource: ConnectedSourceModel
+
+  - ConnectedSourceModel:
+      cableId: string
+      fromComponentId: string
+      toComponentId: string
