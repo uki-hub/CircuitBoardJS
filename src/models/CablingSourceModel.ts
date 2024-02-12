@@ -1,6 +1,9 @@
 export default interface CablingSourceModel {
-  componentId: string;
-  pinId: string;
-  cableId: string;
+  newCableId: string;
+  fromCableId?: string;
+  fromPinId?: string;
+  fromComponentId?: string;
   isFromCable: boolean;
+  isFromPin: boolean;
+  isFromComponent: boolean;
 }
