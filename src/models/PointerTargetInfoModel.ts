@@ -1,8 +1,6 @@
+import { ComponentType } from "./_Types";
+
 export default interface PointerTargetInfoModel {
-  cableId?: string;
-  pinId?: string;
-  componentId?: string;
-  isCable: boolean;
-  isPin: boolean;
-  isComponent: boolean;
+  id: string;
+  targetType: ComponentType;
 }

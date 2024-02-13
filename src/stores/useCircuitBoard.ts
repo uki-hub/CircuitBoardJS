@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import PositionModel from "../models/PositionModel";
 import ComponentModel from "../models/ComponentModel";
-import CircuitBoardEngine, { IdType, generateID, getPointerTargetInfo } from "../lib/CircuitBoardEngine";
+import CircuitBoardEngine, { generateID, getClosetGrid, getPointerTargetInfo } from "../lib/CircuitBoardEngine";
 import CablingSourceModel from "../models/CablingSourceModel";
 import CableModel from "../models/CableModel";
 import ComponentEventType from "../types/ComponentEventType";
@@ -15,7 +15,7 @@ const _defaultBoard: BoardInfoModel = {
   width: 800,
   height: 600,
   gridSize: 20,
-  cableSize: 4,
+  cableSize: 2.5,
 };
 
 interface EngineState {
@@ -28,8 +28,10 @@ interface BoardState {
 
 interface PointerState {
   pointerPos: PositionModel;
+  __pointerTargetInfo?: PointerTargetInfoModel;
 
   setPointerPos: (pos: PositionModel) => void;
+  __setPointerTargetInfo: (e: KonvaEventObject<MouseEvent>) => void;
 }
 
 interface GridPointState {
@@ -60,7 +62,7 @@ interface ComponentFrameState {
 }
 
 interface ComponentsState {
-  components: ComponentModel[];
+  components: ComponentModel[];//cable and component in here, create component base class cableExtendBaseComponent
 
   addComponent: (newComponent: ComponentModel) => void;
   removeComponent: (componentId: string) => void;
@@ -79,7 +81,7 @@ type CircuitBoardState = EngineState & BoardState & PointerState & CabligState &
 // properties start with (get, set, add, on) is a function
 const useCircuitBoard = create(
   immer<CircuitBoardState>((set, get) => ({
-    engine: new CircuitBoardEngine(_defaultBoard),
+    engine: new CircuitBoardEngine(),
 
     // *** BoardState ***
     boardInfo: _defaultBoard,
@@ -89,24 +91,30 @@ const useCircuitBoard = create(
       x: 0,
       y: 0,
     },
+    __pointerTargetInfo: undefined,
 
     setPointerPos: (pos) => {
       const { boardInfo } = get();
 
-      const xResult = Math.round(pos.x / boardInfo.gridSize) * boardInfo.gridSize;
-      const yResult = Math.round(pos.y / boardInfo.gridSize) * boardInfo.gridSize;
-
-      const posResult: PositionModel = {
-        x: xResult,
-        y: yResult,
-      };
-
       set((state) => {
         state.pointerPos = pos;
+
+        const posResult = getClosetGrid({
+          pos: pos,
+          boardInfo: boardInfo,
+        });
 
         if (state.gridPointPos.x != posResult.x || state.gridPointPos.y != posResult.y) {
           state.gridPointPos = posResult;
         }
+      });
+    },
+
+    __setPointerTargetInfo: (e) => {
+      const targetInfo = getPointerTargetInfo(e);
+
+      set((state) => {
+        state.__pointerTargetInfo = targetInfo;
       });
     },
 
@@ -137,12 +145,8 @@ const useCircuitBoard = create(
         state.cablingTo = posStart;
         state.cablingSource = {
           newCableId: generateID("cable"),
-          fromCableId: info.cableId,
-          fromPinId: info.pinId,
-          fromComponentId: info.componentId,
-          isFromCable: info.isComponent,
-          isFromPin: info.isPin,
-          isFromComponent: info.isComponent,
+          fromId: info.id,
+          fromComponentType: info.targetType,
         };
 
         console.log("Cabling Source:", state.cablingSource);
@@ -162,9 +166,7 @@ const useCircuitBoard = create(
     },
 
     onStopCabling: (info) => {
-      const { gridPointPos, cablingSource, cablingFrom, cablingTo } = get();
-
-      const posTarget = gridPointPos;
+      const { cablingSource, cablingFrom, cablingTo } = get();
 
       set((state) => {
         state.cables.push({
@@ -177,7 +179,8 @@ const useCircuitBoard = create(
         });
 
         state.isCabling = false;
-        state.cablingTo = posTarget;
+        state.cablingFrom = undefined;
+        state.cablingTo = undefined;
         state.cablingSource = undefined;
       });
     },
@@ -246,9 +249,11 @@ const useCircuitBoard = create(
     },
 
     mouseMoveHandler: (e) => {
-      const { setPointerPos, onCabling } = get();
+      const { setPointerPos, onCabling, __setPointerTargetInfo } = get();
 
       const pos = e.target.getStage()?.getPointerPosition();
+
+      __setPointerTargetInfo(e);
 
       if (pos == null) return;
 

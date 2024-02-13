@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Layer, Line, Rect } from "react-konva";
 import useCircuitBoard from "../../../stores/useCircuitBoard";
 import { useShallow } from "zustand/react/shallow";
+import Cable from "../Components/Cable";
 
 const ComponentLayer = () => {
   const { boardInfo, cablingSource, getCablingPos, mouseDownHandler, mouseUpHandler, mouseMoveHandler, cables } = useCircuitBoard(
@@ -31,11 +32,11 @@ const ComponentLayer = () => {
   return (
     <Layer onMouseDown={mouseDownHandler} onMouseUp={mouseUpHandler} onMouseMove={mouseMoveHandler}>
       <Rect width={boardInfo.width} height={boardInfo.height} />
-      {cables.map((c, i) => {
-        return <Line id={c.id} key={`${c.id}-${i}`} points={[c.from!.x, c.from!.y, c.to!.x, c.to!.y]} stroke={"darkorange"} strokeWidth={boardInfo.cableSize} />;
-      })}
+      {cables.map((c, i) => (
+        <Cable key={`cable-${i}`} id={c.id} points={[c.from!.x, c.from!.y, c.to!.x, c.to!.y]} cableSize={boardInfo.cableSize} />
+      ))}
       {<Line id={cablingSource?.newCableId} points={getCablingPos()} stroke="orange" strokeWidth={boardInfo.cableSize} />}
-      <Rect x={80} y={80} width={40} height={40} id="component-uki" name="ukiname" fill="black" />
+      <Rect componentType="component" x={80} y={80} width={40} height={40} id="component.uki" name="ukiname" fill="black" />
     </Layer>
   );
 };

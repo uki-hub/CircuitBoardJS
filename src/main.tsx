@@ -1,5 +1,5 @@
 import ReactDOM from "react-dom/client";
 import "./index.css";
-import CircuitBoard from "./views/CircuitBoard/CircuitBoard";
+import DevPage from "./views/Pages/dev/DevPage";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(<CircuitBoard />);
+ReactDOM.createRoot(document.getElementById("root")!).render(<DevPage />);

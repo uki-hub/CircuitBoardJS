@@ -1,74 +1,54 @@
 import BoardInfoModel from "../models/BoardInfoModel";
-import CableModel from "../models/CableModel";
-import ComponentModel from "../models/ComponentModel";
 import { v4 as uuidv4 } from "uuid";
 import PointerTargetInfoModel from "../models/PointerTargetInfoModel";
 import { KonvaEventObject } from "konva/lib/Node";
+import PositionModel from "../models/PositionModel";
+import useCircuitBoard from "../stores/useCircuitBoard";
+import { ComponentType } from "../models/_Types";
 
 class CircuitBoardEngine {
-  private _boardInfo: BoardInfoModel;
-  private _components: ComponentModel[] = [] as const;
-  private _cables: CableModel[] = [] as const;
-
-  constructor(boardInfo: BoardInfoModel) {
-    this._boardInfo = boardInfo;
-  }
+  constructor() {}
 
   // method
   run(): void {}
 }
 
-type IdType = "cable" | "component" | "pin";
+const generateID = (type: ComponentType): string => `${type}.${uuidv4().split("-")[0]}`;
 
-const generateID = (type: IdType): string => {
-  return `${type}-${uuidv4().split("-")[0]}`;
+const getClosetGrid = ({ boardInfo, pos }: { boardInfo: BoardInfoModel; pos: PositionModel }): PositionModel => {
+  const xResult = Math.round(pos.x / boardInfo.gridSize) * boardInfo.gridSize;
+  const yResult = Math.round(pos.y / boardInfo.gridSize) * boardInfo.gridSize;
+
+  const posResult: PositionModel = {
+    x: xResult,
+    y: yResult,
+  };
+
+  return posResult;
 };
 
 const getPointerTargetInfo = (e: KonvaEventObject<MouseEvent>): PointerTargetInfoModel => {
-  const targetAttr = e.target.getAttrs();
+  const { gridPointPos, cables, components } = useCircuitBoard.getState();
 
-  const id = targetAttr.id;
+  const target = e.target.getStage()?.getIntersection({
+    x: gridPointPos.x,
+    y: gridPointPos.y,
+  });
 
-  let cableId: string | undefined = undefined;
-  let pinId: string | undefined = undefined;
-  let componentId: string | undefined = undefined;
+  let id = target?.id() ?? "";
+  let targetType: ComponentType = target?.getAttrs()["componentType"] as ComponentType;
 
-  let isCable = false;
-  let isComponent = false;
-  let isPin = false;
-
-  if (id != null) {
-    const idArr = id.split("-");
-
-    const from: IdType = idArr[0] as IdType;
-
-    isCable = from == "cable";
-    isComponent = from == "component";
-    isPin = from == "pin";
-
-    if (isCable) cableId = id;
-
-    if (isComponent) componentId = id;
-
-    if (isPin) {
-      pinId = id;
-
-      componentId = idArr.slice(2, idArr.length - 1).join();
-    }
+  if (targetType == null) {
+    const;
+    //try find in list by pos
   }
 
   return {
-    cableId,
-    pinId,
-    componentId,
-    isCable,
-    isComponent,
-    isPin,
+    id,
+    targetType,
   };
 };
 
-export type { IdType };
-
-export { generateID, getPointerTargetInfo };
+export { generateID, getClosetGrid, getPointerTargetInfo };
 
 export default CircuitBoardEngine;
