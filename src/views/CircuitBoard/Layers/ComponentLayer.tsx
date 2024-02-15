@@ -3,6 +3,7 @@ import { Layer, Line, Rect } from "react-konva";
 import useCircuitBoard from "../../../stores/useCircuitBoard";
 import { useShallow } from "zustand/react/shallow";
 import Cable from "../Components/Cable";
+import SimpleBox from "../Collections/SimpleBox";
 
 const ComponentLayer = () => {
   const { boardInfo, cablingSource, getCablingPos, mouseDownHandler, mouseUpHandler, mouseMoveHandler, cables } = useCircuitBoard(
@@ -29,14 +30,24 @@ const ComponentLayer = () => {
     console.warn("ComponentLayer rendering...");
   });
 
+  // View order
+  // GridLayer -> GridPointLayer -> Cables -> Cabling Cable -> Component -> ConnectorPin -> ComponentFrame
+
   return (
     <Layer onMouseDown={mouseDownHandler} onMouseUp={mouseUpHandler} onMouseMove={mouseMoveHandler}>
+      {/* SizedBox */}
       <Rect width={boardInfo.width} height={boardInfo.height} />
+      
+      {/* Cables */}
       {cables.map((c, i) => (
-        <Cable key={`cable-${i}`} id={c.id} points={[c.from!.x, c.from!.y, c.to!.x, c.to!.y]} cableSize={boardInfo.cableSize} />
+        <Cable key={`cable-${i}`} id={c.id} points={[c.from!.x, c.from!.y, c.to!.x, c.to!.y]} />
       ))}
-      {<Line id={cablingSource?.newCableId} points={getCablingPos()} stroke="orange" strokeWidth={boardInfo.cableSize} />}
-      <Rect componentType="component" x={80} y={80} width={40} height={40} id="component.uki" name="ukiname" fill="black" />
+      
+      {/* Cabling cable */}
+      {<Line id={cablingSource?.newCableId} points={getCablingPos()} stroke="orange" strokeWidth={boardInfo.lineSize + 1} />}
+
+      {/* Collections */}
+      <SimpleBox.Create />
     </Layer>
   );
 };

@@ -6,5 +6,5 @@ export default interface PinConnectorModel {
   pos: PositionModel;
   connected: boolean;
   active: boolean;
-  connectedSource: ConnectedSourceModel;
+  connectedSource?: ConnectedSourceModel;
 }

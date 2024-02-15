@@ -15,7 +15,7 @@ const _defaultBoard: BoardInfoModel = {
   width: 800,
   height: 600,
   gridSize: 20,
-  cableSize: 2.5,
+  lineSize: 1,
 };
 
 interface EngineState {

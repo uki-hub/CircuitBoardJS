@@ -30,17 +30,53 @@ const getClosetGrid = ({ boardInfo, pos }: { boardInfo: BoardInfoModel; pos: Pos
 const getPointerTargetInfo = (e: KonvaEventObject<MouseEvent>): PointerTargetInfoModel => {
   const { gridPointPos, cables, components } = useCircuitBoard.getState();
 
+  const pointerPos = e.target.getStage()?.getPointerPosition();
+
   const target = e.target.getStage()?.getIntersection({
     x: gridPointPos.x,
     y: gridPointPos.y,
+    // x: pointerPos!.x,
+    // y: pointerPos!.y
   });
 
   let id = target?.id() ?? "";
   let targetType: ComponentType = target?.getAttrs()["componentType"] as ComponentType;
 
+  //find by -1 y pos
   if (targetType == null) {
-    const;
-    //try find in list by pos
+    const target2 = e.target.getStage()?.getIntersection({
+      x: gridPointPos.x,
+      y: gridPointPos.y - 1,
+      // x: pointerPos!.x,
+      // y: pointerPos!.y
+    });
+
+    id = target2?.id() ?? "";
+    targetType = target2?.getAttrs()["componentType"] as ComponentType;
+  }
+
+  //find in state components list
+  if (targetType == null) {
+    //pin
+
+    //cable
+    if (targetType == null) {
+      const filteredCables = cables.filter(
+        (c) => (c.from.x == gridPointPos.x && c.from.y == gridPointPos.y) || (c.to.x == gridPointPos.x && c.to.y == gridPointPos.y)
+      );
+
+      const cable = filteredCables.pop();
+
+      if (cable) {
+        id = cable.id;
+        targetType = "cable";
+      }
+    }
+  }
+
+  if (targetType == null) {
+    id = "__board__";
+    targetType = "board";
   }
 
   return {
