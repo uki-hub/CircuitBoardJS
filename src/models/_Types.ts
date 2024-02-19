@@ -1,3 +1,5 @@
 type ComponentType = "board" | "cable" | "component" | "pin";
 
-export type { ComponentType };
+type CollectionType = "SimpleBox";
+
+export type { ComponentType, CollectionType };

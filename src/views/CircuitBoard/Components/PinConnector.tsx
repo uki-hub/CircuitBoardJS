@@ -1,6 +1,5 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Circle } from "react-konva";
-import Konva from "konva";
 import PinConnectorModel from "../../../models/PinConnectorModel";
 
 interface PinConnectorProps {
@@ -10,11 +9,10 @@ interface PinConnectorProps {
 const PinConnector = ({ pin }: PinConnectorProps) => {
   const [hovering, setHovering] = useState(false);
 
-  const ref = useRef<Konva.Circle>(null);
-
   return (
     <Circle
-      ref={ref}
+      componentType="pin"
+      id={pin.id}
       {...pin.pos}
       width={10}
       height={10}
@@ -25,9 +23,16 @@ const PinConnector = ({ pin }: PinConnectorProps) => {
       onMouseLeave={() => setHovering(false)}
       // onMouseDown={console.log}
       // onMouseUp={console.log}
-      onClick={() => console.log(ref.current?.position())}
     />
   );
 };
+
+PinConnector.fromArray = (props: { pins: PinConnectorModel[] }) => (
+  <>
+    {props.pins.map((pin, i) => (
+      <PinConnector key={i} pin={pin} />
+    ))}
+  </>
+);
 
 export default PinConnector;

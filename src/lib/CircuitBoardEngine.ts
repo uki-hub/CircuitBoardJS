@@ -30,7 +30,7 @@ const getClosetGrid = ({ boardInfo, pos }: { boardInfo: BoardInfoModel; pos: Pos
 const getPointerTargetInfo = (e: KonvaEventObject<MouseEvent>): PointerTargetInfoModel => {
   const { gridPointPos, cables, components } = useCircuitBoard.getState();
 
-  const pointerPos = e.target.getStage()?.getPointerPosition();
+  // const pointerPos = e.target.getStage()?.getPointerPosition();
 
   const target = e.target.getStage()?.getIntersection({
     x: gridPointPos.x,
@@ -41,6 +41,9 @@ const getPointerTargetInfo = (e: KonvaEventObject<MouseEvent>): PointerTargetInf
 
   let id = target?.id() ?? "";
   let targetType: ComponentType = target?.getAttrs()["componentType"] as ComponentType;
+  let componentId: string = "";
+
+  if (targetType == "pin") componentId = target?.parent?.attrs["id"];
 
   //find by -1 y pos
   if (targetType == null) {
@@ -77,11 +80,13 @@ const getPointerTargetInfo = (e: KonvaEventObject<MouseEvent>): PointerTargetInf
   if (targetType == null) {
     id = "__board__";
     targetType = "board";
+    componentId = "__board__";
   }
 
   return {
     id,
     targetType,
+    componentId,
   };
 };
 

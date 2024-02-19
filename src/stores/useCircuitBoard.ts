@@ -62,7 +62,7 @@ interface ComponentFrameState {
 }
 
 interface ComponentsState {
-  components: ComponentModel[];//cable and component in here, create component base class cableExtendBaseComponent
+  components: ComponentModel[]; //cable and component in here, create component base class cableExtendBaseComponent
 
   addComponent: (newComponent: ComponentModel) => void;
   removeComponent: (componentId: string) => void;
@@ -224,9 +224,16 @@ const useCircuitBoard = create(
     // *** ComponentsState ***
     components: [],
 
-    addComponent: (newComponent: ComponentModel) => {},
+    addComponent: (newComponent: ComponentModel) => {
+      set((state) => {
+        state.components.push(newComponent);
+      });
+    },
+
     removeComponent: (componentId: string) => {},
+
     onPinConnected: (componentId: string, source: ConnectedSourceModel) => {},
+    
     onComponentEvent: (componentId: string, event: ComponentEventType) => {},
 
     // *** BoardEvent ***

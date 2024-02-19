@@ -3,11 +3,25 @@ import { Group } from "react-konva";
 import ComponentModel from "../../../models/ComponentModel";
 import BaseComponentStateModel from "../../../models/BaseComponentStateModel";
 import BaseComponentPromptModel from "../../../models/BaseComponentPromptModel";
-import Connectors from "./Connectors";
+import PinConnector from "./PinConnector";
+import PositionModel from "../../../models/PositionModel";
 
-interface BaseComponentProps<S extends BaseComponentStateModel = never, P extends BaseComponentPromptModel = never>
-  extends PropsWithChildren,
-    ComponentModel<S, P> {}
+interface BaseComponentProps<S extends BaseComponentStateModel, P extends BaseComponentPromptModel> extends PropsWithChildren, ComponentModel<S, P> {}
+
+// interface BaseComponentCreateProps<S extends BaseComponentStateModel, P extends BaseComponentPromptModel> {
+//   id: string;
+//   pos: PositionModel;
+//   pins: PinConnectorModel[];
+//   logic: (state: S) => S;
+//   events: Record<ComponentEventType, (state: S) => S>;
+//   prompts: (state: S) => P;
+//   state: S;
+// }
+
+interface BaseComponentCreateProps<S extends BaseComponentStateModel> {
+  initialPos: PositionModel;
+  initialState?: S;
+}
 
 const BaseComponent = <S extends BaseComponentStateModel = never, P extends BaseComponentPromptModel = never>({
   id,
@@ -27,7 +41,7 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
       // onClick={clickHandler}
     >
       {children}
-      <Connectors pins={pins} />
+      <PinConnector.fromArray pins={pins} />
       {/* <Frame
         show={showFrame}
         prompts={{ Hapus: () => alert("Hapus"), Hide: () => alert("Hide") }}
@@ -41,5 +55,7 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
     </Group>
   );
 };
+
+export type { BaseComponentCreateProps };
 
 export default BaseComponent;

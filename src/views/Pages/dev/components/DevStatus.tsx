@@ -40,8 +40,12 @@ const DevStatus = () => {
         </div>
         <div className="flex flex-col gap-1.5 w-1/2">
           <div className="flex flex-row w-full">
-            <span className="w-[20%]">Cabling Source</span>
-            <div className="w-[80%] break-all text-sm text-gray-600">{JSON.stringify(circuitBoard.cablingSource)}</div>
+            <span className="w-[30%]">Component</span>
+            <div className="w-[70%] break-all text-sm text-gray-600">{JSON.stringify(circuitBoard.components.length)}</div>
+          </div>
+          <div className="flex flex-row w-full">
+            <span className="w-[30%]">Cabling Source</span>
+            <div className="w-[70%] break-all text-sm text-gray-600">{JSON.stringify(circuitBoard.cablingSource)}</div>
           </div>
         </div>
       </div>
