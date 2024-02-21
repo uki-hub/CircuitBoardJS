@@ -4,7 +4,7 @@ import BaseComponentStateModel from "../../../models/BaseComponentStateModel";
 import BaseComponent, { BaseComponentCreateProps } from "../Components/BaseComponent";
 import { generateID } from "../../../lib/CircuitBoardEngine";
 import ComponentModel from "../../../models/ComponentModel";
-import useCircuitBoard from "../../../stores/useCircuitBoard";
+import useCollection from "../../../stores/useCollection";
 
 const SimpleBox = (props: ComponentModel<SimpleBoxState, SimpleBoxPrompt>) => {
   return (
@@ -14,12 +14,14 @@ const SimpleBox = (props: ComponentModel<SimpleBoxState, SimpleBoxPrompt>) => {
   );
 };
 
-SimpleBox.Create = ({ initialPos, initialState }: BaseComponentCreateProps<SimpleBoxState>): void => {
+SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<SimpleBoxState, SimpleBoxPrompt> => {
   //generate all the id including the pins and push the generated info to state, and assign generated info to the main component(SimpleBox)
 
+  const collection = useCollection.getState().collections.SimpleBox;
+
   const component: ComponentModel<SimpleBoxState, SimpleBoxPrompt> = {
-    displayName: "SimpleBox",
-    type: "SimpleBox",
+    type: collection.type,
+    displayName: collection.displayName,
     width: 40,
     height: 40,
     id: generateID("component"),
@@ -86,13 +88,13 @@ SimpleBox.Create = ({ initialPos, initialState }: BaseComponentCreateProps<Simpl
         hidup: true,
       }),
     },
-    state: initialState ?? {
+    state: {
       active: true,
       hidup: true,
     },
   };
 
-  useCircuitBoard.getState().addComponent(component as unknown as ComponentModel<never, never>);
+  return component;
 };
 
 interface SimpleBoxState extends BaseComponentStateModel {

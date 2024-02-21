@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { Circle } from "react-konva";
 import PinConnectorModel from "../../../models/PinConnectorModel";
+import useCircuitBoard from "../../../stores/useCircuitBoard";
 
 interface PinConnectorProps {
   pin: PinConnectorModel;
 }
 
 const PinConnector = ({ pin }: PinConnectorProps) => {
+  const { gridSize } = useCircuitBoard.getState().boardInfo;
+
   const [hovering, setHovering] = useState(false);
 
   return (
@@ -14,8 +17,8 @@ const PinConnector = ({ pin }: PinConnectorProps) => {
       componentType="pin"
       id={pin.id}
       {...pin.pos}
-      width={10}
-      height={10}
+      width={gridSize / 2}
+      height={gridSize / 2}
       fill={hovering ? "pink" : "red"}
       stroke="black"
       strokeWidth={0.5}

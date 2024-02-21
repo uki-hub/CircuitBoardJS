@@ -3,17 +3,48 @@ import GridLayer from "./Layers/GridLayes";
 import useCircuitBoard from "../../stores/useCircuitBoard";
 import ComponentLayer from "./Layers/ComponentLayer";
 import GridPointLayer from "./Layers/GridPointLayer";
+import { useEffect, useRef } from "react";
+import Konva from "konva";
+import SimpleBox from "./Collections/SimpleBox";
+import { CollectionType } from "../../models/_Types";
+import PositionModel from "../../models/PositionModel";
+import ComponentModel from "../../models/ComponentModel";
 
 const CircuitBoard = () => {
-  const { boardInfo } = useCircuitBoard.getState();
+  const { boardInfo, rootDropHandler, rootDragOverHandler } = useCircuitBoard.getState();
+
+  const stageRef = useRef<Konva.Stage>(null);
+
+  useEffect(() => {
+    stageRef.current?.container().addEventListener("dragover", (e) => e.preventDefault());
+
+    stageRef.current?.container().addEventListener("drop", rootDropHandler);
+
+    stageRef.current?.container().addEventListener("dragover", rootDragOverHandler);
+  }, []);
 
   return (
-    <Stage width={boardInfo.width} height={boardInfo.height}>
+    <Stage id="circuit_board" ref={stageRef} width={boardInfo.width} height={boardInfo.height}>
       <GridLayer />
       <GridPointLayer />
       <ComponentLayer />
     </Stage>
   );
+};
+
+interface CircuitBoardCreateComponentProps {
+  type: CollectionType;
+  pos: PositionModel;
+}
+
+CircuitBoard.CreateComponent = ({ type, pos }: CircuitBoardCreateComponentProps) => {
+  const { addComponent } = useCircuitBoard.getState();
+
+  switch (type) {
+    case "SimpleBox":
+      addComponent(SimpleBox.Create({ initialPos: pos }) as unknown as ComponentModel<never, never>);
+      break;
+  }
 };
 
 export default CircuitBoard;

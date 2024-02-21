@@ -10,6 +10,9 @@ import ConnectedSourceModel from "../models/ConnectedSourceModel";
 import BoardInfoModel from "../models/BoardInfoModel";
 import { KonvaEventObject } from "konva/lib/Node";
 import PointerTargetInfoModel from "../models/PointerTargetInfoModel";
+import { parseDragPayload } from "../lib/Common";
+import CollectionModel from "../models/CollectionModel";
+import CircuitBoard from "../views/CircuitBoard/CircuitBoard";
 
 const _defaultBoard: BoardInfoModel = {
   width: 800,
@@ -57,8 +60,8 @@ interface ComponentFrameState {
   frameComponentId?: string;
   isFrameVisible: boolean;
 
-  setOpenFrame: (componentId: string) => void;
-  setCloseFrame: () => void;
+  openFrame: (componentId: string) => void;
+  closeFrame: () => void;
 }
 
 interface ComponentsState {
@@ -71,14 +74,19 @@ interface ComponentsState {
 }
 
 interface BoardEvent {
+  rootDragOverHandler: (e: DragEvent) => void;
+  rootDropHandler: (e: DragEvent) => void;
+
   mouseDownHandler: (e: KonvaEventObject<MouseEvent>) => void;
   mouseUpHandler: (e: KonvaEventObject<MouseEvent>) => void;
   mouseMoveHandler: (e: KonvaEventObject<MouseEvent>) => void;
+
+  componentClickHandler: (componentId: string) => void;
 }
 
 type CircuitBoardState = EngineState & BoardState & PointerState & CabligState & GridPointState & ComponentFrameState & ComponentsState & BoardEvent;
 
-// properties start with (get, set, add, on) is a function
+// properties start with (get, set, add, remove, on, open, close) is a function
 const useCircuitBoard = create(
   immer<CircuitBoardState>((set, get) => ({
     engine: new CircuitBoardEngine(),
@@ -166,7 +174,11 @@ const useCircuitBoard = create(
     },
 
     onStopCabling: (info) => {
-      const { cablingSource, cablingFrom, cablingTo } = get();
+      const { isCabling, cablingSource, cablingFrom, cablingTo } = get();
+
+      if (!isCabling) return;
+
+      if(cablingFrom?.x == cablingTo?.x && cablingFrom?.y == cablingTo?.y) return;
 
       set((state) => {
         state.cables.push({
@@ -207,14 +219,14 @@ const useCircuitBoard = create(
     frameComponentId: undefined,
     isFrameVisible: false,
 
-    setOpenFrame: (componentId: string) => {
+    openFrame: (componentId: string) => {
       set((state) => {
         state.isFrameVisible = true;
         state.frameComponentId = componentId;
       });
     },
 
-    setCloseFrame: () => {
+    closeFrame: () => {
       set((state) => {
         state.isFrameVisible = false;
         state.frameComponentId = undefined;
@@ -233,11 +245,13 @@ const useCircuitBoard = create(
     removeComponent: (componentId: string) => {},
 
     onPinConnected: (componentId: string, source: ConnectedSourceModel) => {},
-    
+
     onComponentEvent: (componentId: string, event: ComponentEventType) => {},
 
     // *** BoardEvent ***
     mouseDownHandler: (e) => {
+      document.getElementById("circuit_board")?.focus();
+
       const { onStartCabling } = get();
 
       const targetInfo = getPointerTargetInfo(e);
@@ -270,6 +284,57 @@ const useCircuitBoard = create(
       });
 
       onCabling();
+    },
+
+    rootDragOverHandler: (e) => {
+      const { boardInfo, setPointerPos } = get();
+
+      // const dropPos = getClosetGrid({
+      //   boardInfo: boardInfo,
+      //   pos: {
+      //     x: e.layerX,
+      //     y: e.layerY,
+      //   },
+      // });
+
+      setPointerPos({
+        x: e?.layerX,
+        y: e?.layerY,
+      });
+    },
+
+    rootDropHandler: (e) => {
+      e.preventDefault();
+
+      const { boardInfo } = get();
+
+      const payloadRaw = e.dataTransfer?.getData("dragData");
+
+      if (payloadRaw == undefined) return;
+
+      const payload = parseDragPayload<CollectionModel>(payloadRaw);
+
+      const dropPos = getClosetGrid({
+        boardInfo: boardInfo,
+        pos: {
+          x: e.layerX,
+          y: e.layerY,
+        },
+      });
+
+      switch (payload.source) {
+        case "collection":
+          CircuitBoard.CreateComponent({ type: payload.payload.type, pos: dropPos });
+          break;
+      }
+    },
+
+    componentClickHandler: (componentId) => {
+      const { frameComponentId, closeFrame, openFrame } = get();
+
+      closeFrame();
+
+      if (frameComponentId != componentId) openFrame(componentId);
     },
   }))
 );

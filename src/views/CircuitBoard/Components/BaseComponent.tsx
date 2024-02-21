@@ -1,10 +1,13 @@
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, useEffect } from "react";
 import { Group } from "react-konva";
 import ComponentModel from "../../../models/ComponentModel";
 import BaseComponentStateModel from "../../../models/BaseComponentStateModel";
 import BaseComponentPromptModel from "../../../models/BaseComponentPromptModel";
-import PinConnector from "./PinConnector";
 import PositionModel from "../../../models/PositionModel";
+import PinConnector from "./PinConnector";
+import Frame from "./Frame";
+import useCircuitBoard from "../../../stores/useCircuitBoard";
+import { useShallow } from "zustand/react/shallow";
 
 interface BaseComponentProps<S extends BaseComponentStateModel, P extends BaseComponentPromptModel> extends PropsWithChildren, ComponentModel<S, P> {}
 
@@ -18,9 +21,8 @@ interface BaseComponentProps<S extends BaseComponentStateModel, P extends BaseCo
 //   state: S;
 // }
 
-interface BaseComponentCreateProps<S extends BaseComponentStateModel> {
+interface BaseComponentCreateProps {
   initialPos: PositionModel;
-  initialState?: S;
 }
 
 const BaseComponent = <S extends BaseComponentStateModel = never, P extends BaseComponentPromptModel = never>({
@@ -28,7 +30,22 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
   pos,
   pins,
   children,
+  height,
+  width,
 }: BaseComponentProps<S, P>) => {
+  const { frameComponentId, componentClickHandler } = useCircuitBoard(
+    useShallow((state) => ({
+      frameComponentId: state.frameComponentId,
+      componentClickHandler: state.componentClickHandler,
+    }))
+  );
+
+  const showFrame = id == frameComponentId;
+
+  useEffect(() => {
+    console.log(`${id} rendering...`);
+  });
+
   return (
     <Group
       componentType="component"
@@ -38,20 +55,11 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
       // draggable={showFrame}
       // onDragMove={dragMoveHandler}
       // onDragEnd={dragEndHandler}
-      // onClick={clickHandler}
+      onClick={(_) => componentClickHandler(id)}
     >
       {children}
       <PinConnector.fromArray pins={pins} />
-      {/* <Frame
-        show={showFrame}
-        prompts={{ Hapus: () => alert("Hapus"), Hide: () => alert("Hide") }}
-        componentHeight={height}
-        componentWidth={width}
-        getParentPosition={() => ({
-          x: groupRef.current?.x() ?? 0,
-          y: groupRef.current?.y() ?? 0,
-        })}
-      /> */}
+      <Frame show={showFrame} prompts={{ Hapus: () => alert("Hapus"), Hide: () => alert("Hide") }} componentHeight={height} componentWidth={width} />
     </Group>
   );
 };
