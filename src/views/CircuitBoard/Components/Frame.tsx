@@ -27,11 +27,9 @@ const Frame = ({ show, componentHeight, componentWidth, prompts }: FrameProps) =
   return (
     <>
       <Rect componentType="frame" x={xFrame} y={yFrame} width={w} height={h} stroke="blue" strokeWidth={0.5} />
-      <Rect fill="blue">
-        {promptKeys.map((k, i) => (
-          <Text key={i} x={xFrame} y={calculateActionYpos(i)} text={k} onClick={prompts[k]} />
-        ))}
-      </Rect>
+      {promptKeys.map((k, i) => (
+        <Text key={i} x={xFrame} y={calculateActionYpos(i)} text={k} onClick={prompts[k]} />
+      ))}
     </>
   );
 };
