@@ -7,14 +7,15 @@ import Cables from "../Components/Cables";
 import Components from "../Components/Components";
 
 const ComponentLayer = () => {
-  const { boardInfo, mouseDownHandler, mouseUpHandler, mouseMoveHandler } = useCircuitBoard(
+  const { boardInfo, boardMouseDownHandler, boardMouseUpHandler, boardMouseMoveHandler, boardDragMoveHandler } = useCircuitBoard(
     useShallow((state) => ({
       boardInfo: state.boardInfo,
 
       // event
-      mouseDownHandler: state.mouseDownHandler,
-      mouseUpHandler: state.mouseUpHandler,
-      mouseMoveHandler: state.mouseMoveHandler,
+      boardMouseDownHandler: state.boardMouseDownHandler,
+      boardMouseUpHandler: state.boardMouseUpHandler,
+      boardMouseMoveHandler: state.boardMouseMoveHandler,
+      boardDragMoveHandler: state.boardDragMoveHandler,
     }))
   );
 
@@ -26,7 +27,7 @@ const ComponentLayer = () => {
   // GridLayer -> GridPointLayer -> Cables -> Cabling Cable -> Component -> ConnectorPin -> ComponentFrame
 
   return (
-    <Layer onMouseDown={mouseDownHandler} onMouseUp={mouseUpHandler} onMouseMove={mouseMoveHandler}>
+    <Layer onMouseDown={boardMouseDownHandler} onMouseUp={boardMouseUpHandler} onMouseMove={boardMouseMoveHandler} onDragMove={boardDragMoveHandler}>
       {/* SizedBox */}
       <Rect width={boardInfo.width} height={boardInfo.height} />
 

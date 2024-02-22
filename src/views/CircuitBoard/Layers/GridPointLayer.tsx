@@ -3,12 +3,15 @@ import useCircuitBoard from "../../../stores/useCircuitBoard";
 import { useShallow } from "zustand/react/shallow";
 
 const GridPointLayer = () => {
-  const { boardInfo, gridPointPos } = useCircuitBoard(
+  const { boardInfo, gridPointPos, isFrameVisible } = useCircuitBoard(
     useShallow((state) => ({
       boardInfo: state.boardInfo,
       gridPointPos: state.gridPointPos,
+      isFrameVisible: state.isFrameVisible,
     }))
   );
+
+  if (isFrameVisible) return <></>;
 
   return (
     <Layer>

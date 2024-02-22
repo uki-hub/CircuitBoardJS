@@ -1,4 +1,4 @@
-type ComponentType = "board" | "cable" | "component" | "pin";
+type ComponentType = "board" | "cable" | "component" | "pin" | "frame";
 
 type CollectionType = "SimpleBox";
 

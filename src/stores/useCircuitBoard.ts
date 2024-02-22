@@ -2,7 +2,6 @@ import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import PositionModel from "../models/PositionModel";
 import ComponentModel from "../models/ComponentModel";
-import CircuitBoardEngine, { generateID, getClosetGrid, getPointerTargetInfo } from "../lib/CircuitBoardEngine";
 import CablingSourceModel from "../models/CablingSourceModel";
 import CableModel from "../models/CableModel";
 import ComponentEventType from "../types/ComponentEventType";
@@ -13,6 +12,7 @@ import PointerTargetInfoModel from "../models/PointerTargetInfoModel";
 import { parseDragPayload } from "../lib/Common";
 import CollectionModel from "../models/CollectionModel";
 import CircuitBoard from "../views/CircuitBoard/CircuitBoard";
+import CircuitBoardEngine from "../lib/CircuitBoardEngine";
 
 const _defaultBoard: BoardInfoModel = {
   width: 800,
@@ -34,7 +34,7 @@ interface PointerState {
   __pointerTargetInfo?: PointerTargetInfoModel;
 
   setPointerPos: (pos: PositionModel) => void;
-  __setPointerTargetInfo: (e: KonvaEventObject<MouseEvent>) => void;
+  __setPointerTargetInfo: () => void;
 }
 
 interface GridPointState {
@@ -71,17 +71,22 @@ interface ComponentsState {
   removeComponent: (componentId: string) => void;
   onPinConnected: (componentId: string, source: ConnectedSourceModel) => void;
   onComponentEvent: (componentId: string, event: ComponentEventType) => void;
+
+  updateComponentInfo: (componentId: string, data: { displayName?: string; pos?: PositionModel }) => void;
 }
 
 interface BoardEvent {
   rootDragOverHandler: (e: DragEvent) => void;
   rootDropHandler: (e: DragEvent) => void;
 
-  mouseDownHandler: (e: KonvaEventObject<MouseEvent>) => void;
-  mouseUpHandler: (e: KonvaEventObject<MouseEvent>) => void;
-  mouseMoveHandler: (e: KonvaEventObject<MouseEvent>) => void;
+  boardMouseDownHandler: (e: KonvaEventObject<MouseEvent>) => void;
+  boardMouseUpHandler: (e: KonvaEventObject<MouseEvent>) => void;
+  boardMouseMoveHandler: (e: KonvaEventObject<MouseEvent>) => void;
+  boardDragMoveHandler: (e: KonvaEventObject<DragEvent>) => void;
 
   componentClickHandler: (componentId: string) => void;
+  componentDragMoveHandler: (componentId: string) => void;
+  componentDragEndHandler: (componentId: string) => void;
 }
 
 type CircuitBoardState = EngineState & BoardState & PointerState & CabligState & GridPointState & ComponentFrameState & ComponentsState & BoardEvent;
@@ -89,7 +94,8 @@ type CircuitBoardState = EngineState & BoardState & PointerState & CabligState &
 // properties start with (get, set, add, remove, on, open, close) is a function
 const useCircuitBoard = create(
   immer<CircuitBoardState>((set, get) => ({
-    engine: new CircuitBoardEngine(),
+    // *** EngineState ***
+    engine: new CircuitBoardEngine(_defaultBoard),
 
     // *** BoardState ***
     boardInfo: _defaultBoard,
@@ -102,15 +108,12 @@ const useCircuitBoard = create(
     __pointerTargetInfo: undefined,
 
     setPointerPos: (pos) => {
-      const { boardInfo } = get();
+      const { engine } = get();
 
       set((state) => {
         state.pointerPos = pos;
 
-        const posResult = getClosetGrid({
-          pos: pos,
-          boardInfo: boardInfo,
-        });
+        const posResult = engine.calculateClosetGrid(pos);
 
         if (state.gridPointPos.x != posResult.x || state.gridPointPos.y != posResult.y) {
           state.gridPointPos = posResult;
@@ -118,8 +121,10 @@ const useCircuitBoard = create(
       });
     },
 
-    __setPointerTargetInfo: (e) => {
-      const targetInfo = getPointerTargetInfo(e);
+    __setPointerTargetInfo: () => {
+      const { engine } = get();
+
+      const targetInfo = engine.getPointerTargetInfo();
 
       set((state) => {
         state.__pointerTargetInfo = targetInfo;
@@ -141,9 +146,11 @@ const useCircuitBoard = create(
     cables: [],
 
     onStartCabling: (info) => {
-      const { gridPointPos, isCabling } = get();
+      const { engine, gridPointPos, isCabling, isFrameVisible } = get();
 
-      if (isCabling) return;
+      if (isCabling || isFrameVisible) return;
+
+      if (info.targetType == "component" || info.targetType == "frame") return;
 
       const posStart = gridPointPos;
 
@@ -152,12 +159,10 @@ const useCircuitBoard = create(
         state.cablingFrom = posStart;
         state.cablingTo = posStart;
         state.cablingSource = {
-          newCableId: generateID("cable"),
+          newCableId: engine.generateID("cable"),
           fromId: info.id,
           fromComponentType: info.targetType,
         };
-
-        console.log("Cabling Source:", state.cablingSource);
       });
     },
 
@@ -178,7 +183,9 @@ const useCircuitBoard = create(
 
       if (!isCabling) return;
 
-      if(cablingFrom?.x == cablingTo?.x && cablingFrom?.y == cablingTo?.y) return;
+      if (info.targetType == "component" || info.targetType == "frame") return;
+
+      if (cablingFrom?.x == cablingTo?.x && cablingFrom?.y == cablingTo?.y) return;
 
       set((state) => {
         state.cables.push({
@@ -248,48 +255,77 @@ const useCircuitBoard = create(
 
     onComponentEvent: (componentId: string, event: ComponentEventType) => {},
 
+    updateComponentInfo: (componentId, info) => {
+      const { components } = get();
+
+      const i = components.findIndex((c) => c.id == componentId);
+
+      if (i == -1) return;
+
+      let updatedComponent = components[i];
+
+      updatedComponent = {
+        ...updatedComponent,
+        displayName: info.displayName ?? updatedComponent.displayName,
+        pos: info.pos ?? updatedComponent.pos,
+      };
+
+      set((state) => {
+        state.components[i] = updatedComponent;
+      });
+    },
+
     // *** BoardEvent ***
-    mouseDownHandler: (e) => {
+    boardMouseDownHandler: (_) => {
       document.getElementById("circuit_board")?.focus();
 
-      const { onStartCabling } = get();
+      const { engine, onStartCabling } = get();
 
-      const targetInfo = getPointerTargetInfo(e);
+      const targetInfo = engine.getPointerTargetInfo();
 
       onStartCabling(targetInfo);
     },
 
-    mouseUpHandler: (e) => {
-      const { onStopCabling } = get();
+    boardMouseUpHandler: (_) => {
+      const { engine, onStopCabling } = get();
 
-      const targetInfo = getPointerTargetInfo(e);
-
-      // const pos = e.target.getStage()?.getPointerPosition();
+      const targetInfo = engine.getPointerTargetInfo();
 
       onStopCabling(targetInfo);
     },
 
-    mouseMoveHandler: (e) => {
-      const { setPointerPos, onCabling, __setPointerTargetInfo } = get();
+    boardMouseMoveHandler: (_) => {
+      const { engine, setPointerPos, onCabling, __setPointerTargetInfo } = get();
 
-      const pos = e.target.getStage()?.getPointerPosition();
+      const stage = engine.getStage();
 
-      __setPointerTargetInfo(e);
+      if(stage == null) return;
+
+      const pos = stage.getPointerPosition();
+
+      __setPointerTargetInfo();
 
       if (pos == null) return;
 
-      setPointerPos({
-        x: pos?.x,
-        y: pos?.y,
-      });
+      setPointerPos(pos);
 
       onCabling();
+    },
+
+    boardDragMoveHandler: (_) => {
+      const { engine, setPointerPos } = get();
+
+      const pos = engine.getStage().getPointerPosition();
+
+      if (pos == null) return;
+
+      setPointerPos(pos);
     },
 
     rootDragOverHandler: (e) => {
       const { boardInfo, setPointerPos } = get();
 
-      // const dropPos = getClosetGrid({
+      // const dropPos = calculateClosetGrid({
       //   boardInfo: boardInfo,
       //   pos: {
       //     x: e.layerX,
@@ -306,7 +342,7 @@ const useCircuitBoard = create(
     rootDropHandler: (e) => {
       e.preventDefault();
 
-      const { boardInfo } = get();
+      const { engine } = get();
 
       const payloadRaw = e.dataTransfer?.getData("dragData");
 
@@ -314,12 +350,9 @@ const useCircuitBoard = create(
 
       const payload = parseDragPayload<CollectionModel>(payloadRaw);
 
-      const dropPos = getClosetGrid({
-        boardInfo: boardInfo,
-        pos: {
-          x: e.layerX,
-          y: e.layerY,
-        },
+      const dropPos = engine.calculateClosetGrid({
+        x: e.layerX,
+        y: e.layerY,
       });
 
       switch (payload.source) {
@@ -330,11 +363,33 @@ const useCircuitBoard = create(
     },
 
     componentClickHandler: (componentId) => {
-      const { frameComponentId, closeFrame, openFrame } = get();
+      const { frameComponentId, closeFrame, openFrame, isCabling } = get();
+
+      if (isCabling) return;
 
       closeFrame();
 
       if (frameComponentId != componentId) openFrame(componentId);
+    },
+
+    componentDragMoveHandler: (componentId) => {
+      const { engine } = get();
+
+      const componentPos = engine.getComponentPos(componentId);
+      const gridPos = engine.calculateClosetGrid(componentPos);
+
+      engine.getComponent(componentId)?.setPosition(gridPos);
+    },
+
+    componentDragEndHandler: (componentId) => {
+      const { engine, updateComponentInfo } = get();
+
+      const componentPos = engine.getComponentPos(componentId);
+      const gridPos = engine.calculateClosetGrid(componentPos);
+
+      engine.getComponent(componentId)?.setPosition(gridPos);
+
+      updateComponentInfo(componentId, { pos: gridPos });
     },
   }))
 );

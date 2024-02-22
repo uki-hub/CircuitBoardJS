@@ -22,14 +22,16 @@ const Frame = ({ show, componentHeight, componentWidth, prompts }: FrameProps) =
   const xFrame = 0 - boardInfo.gridSize / 2;
   const yFrame = 0 - boardInfo.gridSize / 2;
 
-  const calculateActionY = (i: number) => yFrame + h + (i + 1) * 10 + i * 10;
+  const calculateActionYpos = (i: number) => yFrame + h + (i + 1) * 10 + i * 10;
 
   return (
     <>
-      <Rect x={xFrame} y={yFrame} width={w} height={h} stroke="blue" strokeWidth={0.5} />
-      {promptKeys.map((k, i) => (
-        <Text key={i} x={xFrame} y={calculateActionY(i)} text={k} onClick={prompts[k]} />
-      ))}
+      <Rect componentType="frame" x={xFrame} y={yFrame} width={w} height={h} stroke="blue" strokeWidth={0.5} />
+      <Rect fill="blue">
+        {promptKeys.map((k, i) => (
+          <Text key={i} x={xFrame} y={calculateActionYpos(i)} text={k} onClick={prompts[k]} />
+        ))}
+      </Rect>
     </>
   );
 };

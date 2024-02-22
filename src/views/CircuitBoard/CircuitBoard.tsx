@@ -11,11 +11,13 @@ import PositionModel from "../../models/PositionModel";
 import ComponentModel from "../../models/ComponentModel";
 
 const CircuitBoard = () => {
-  const { boardInfo, rootDropHandler, rootDragOverHandler } = useCircuitBoard.getState();
+  const { engine, boardInfo, rootDropHandler, rootDragOverHandler } = useCircuitBoard.getState();
 
   const stageRef = useRef<Konva.Stage>(null);
 
   useEffect(() => {
+    engine.setStage(stageRef.current!);
+
     stageRef.current?.container().addEventListener("dragover", (e) => e.preventDefault());
 
     stageRef.current?.container().addEventListener("drop", rootDropHandler);

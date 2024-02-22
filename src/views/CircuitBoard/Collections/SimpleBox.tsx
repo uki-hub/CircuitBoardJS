@@ -2,9 +2,9 @@ import { Rect } from "react-konva";
 import BaseComponentPromptModel from "../../../models/BaseComponentPromptModel";
 import BaseComponentStateModel from "../../../models/BaseComponentStateModel";
 import BaseComponent, { BaseComponentCreateProps } from "../Components/BaseComponent";
-import { generateID } from "../../../lib/CircuitBoardEngine";
 import ComponentModel from "../../../models/ComponentModel";
 import useCollection from "../../../stores/useCollection";
+import useCircuitBoard from "../../../stores/useCircuitBoard";
 
 const SimpleBox = (props: ComponentModel<SimpleBoxState, SimpleBoxPrompt>) => {
   return (
@@ -16,7 +16,7 @@ const SimpleBox = (props: ComponentModel<SimpleBoxState, SimpleBoxPrompt>) => {
 
 SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<SimpleBoxState, SimpleBoxPrompt> => {
   //generate all the id including the pins and push the generated info to state, and assign generated info to the main component(SimpleBox)
-
+  const engine = useCircuitBoard.getState().engine;
   const collection = useCollection.getState().collections.SimpleBox;
 
   const component: ComponentModel<SimpleBoxState, SimpleBoxPrompt> = {
@@ -24,11 +24,11 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
     displayName: collection.displayName,
     width: 40,
     height: 40,
-    id: generateID("component"),
+    id: engine.generateID("component"),
     pos: initialPos,
     pins: [
       {
-        id: generateID("pin"),
+        id: engine.generateID("pin"),
         connected: false,
         active: false,
         pos: {
@@ -37,7 +37,7 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
         },
       },
       {
-        id: generateID("pin"),
+        id: engine.generateID("pin"),
         connected: false,
         active: false,
         pos: {
@@ -46,7 +46,7 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
         },
       },
       {
-        id: generateID("pin"),
+        id: engine.generateID("pin"),
         connected: false,
         active: false,
         pos: {
@@ -55,7 +55,7 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
         },
       },
       {
-        id: generateID("pin"),
+        id: engine.generateID("pin"),
         connected: false,
         active: false,
         pos: {

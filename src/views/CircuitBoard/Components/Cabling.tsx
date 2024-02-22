@@ -1,10 +1,13 @@
 import { useShallow } from "zustand/react/shallow";
 import useCircuitBoard from "../../../stores/useCircuitBoard";
 import Cable from "./Cable";
+import { Line } from "react-konva";
 
 const Cabling = () => {
-  const { cablingSource, getCablingPos, isCabling } = useCircuitBoard(
+  const { boardInfo, cablingSource, getCablingPos, isCabling } = useCircuitBoard(
     useShallow((state) => ({
+      boardInfo: state.boardInfo,
+
       // cabling
       isCabling: state.isCabling,
       cablingFrom: state.cablingFrom,
@@ -17,7 +20,7 @@ const Cabling = () => {
 
   if (!isCabling) return <></>;
 
-  return <Cable id={cablingSource!.newCableId} points={getCablingPos()} />;
+  return <Line points={getCablingPos()} stroke={"darkorange"} strokeWidth={boardInfo.lineSize + 1} />;
 };
 
 export default Cabling;

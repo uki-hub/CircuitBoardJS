@@ -11,16 +11,6 @@ import { useShallow } from "zustand/react/shallow";
 
 interface BaseComponentProps<S extends BaseComponentStateModel, P extends BaseComponentPromptModel> extends PropsWithChildren, ComponentModel<S, P> {}
 
-// interface BaseComponentCreateProps<S extends BaseComponentStateModel, P extends BaseComponentPromptModel> {
-//   id: string;
-//   pos: PositionModel;
-//   pins: PinConnectorModel[];
-//   logic: (state: S) => S;
-//   events: Record<ComponentEventType, (state: S) => S>;
-//   prompts: (state: S) => P;
-//   state: S;
-// }
-
 interface BaseComponentCreateProps {
   initialPos: PositionModel;
 }
@@ -33,10 +23,12 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
   height,
   width,
 }: BaseComponentProps<S, P>) => {
-  const { frameComponentId, componentClickHandler } = useCircuitBoard(
+  const { frameComponentId, componentClickHandler, componentDragMoveHandler, componentDragEndHandler } = useCircuitBoard(
     useShallow((state) => ({
       frameComponentId: state.frameComponentId,
       componentClickHandler: state.componentClickHandler,
+      componentDragMoveHandler: state.componentDragMoveHandler,
+      componentDragEndHandler: state.componentDragEndHandler,
     }))
   );
 
@@ -44,17 +36,16 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
 
   useEffect(() => {
     console.log(`${id} rendering...`);
-  });
+  }, [id == frameComponentId]);
 
   return (
     <Group
       componentType="component"
       id={id}
+      draggable={showFrame}
       {...pos}
-      // ref={groupRef}
-      // draggable={showFrame}
-      // onDragMove={dragMoveHandler}
-      // onDragEnd={dragEndHandler}
+      onDragMove={(_) => componentDragMoveHandler(id)}
+      onDragEnd={(_) => componentDragEndHandler(id)}
       onClick={(_) => componentClickHandler(id)}
     >
       {children}
