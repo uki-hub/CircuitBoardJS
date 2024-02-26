@@ -12,11 +12,15 @@ const Cables = () => {
 
   useEffect(() => {
     console.log(`Cables(${cables.length}) rendering...`);
-  });
+  }, [cables.length]);
+
+  // reversing to make the first cable is the most top(root)
+  const reversedCables = structuredClone(cables);
+  reversedCables.reverse();
 
   return (
     <>
-      {cables.map((c, i) => (
+      {reversedCables.map((c, i) => (
         <Cable key={`cable-${i}`} id={c.id} points={[c.from!.x, c.from!.y, c.to!.x, c.to!.y]} />
       ))}
     </>

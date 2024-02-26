@@ -4,4 +4,6 @@ type CollectionType = "SimpleBox";
 
 type DragSourceType = "collection";
 
-export type { ComponentType, CollectionType, DragSourceType };
+type CableConnectedByType = "from" | "to";
+
+export type { ComponentType, CollectionType, DragSourceType, CableConnectedByType };

@@ -1,5 +1,6 @@
+import { CableConnectedByType } from "./_Types";
+
 export default interface ConnectedSourceModel {
   cableId: string;
-  fromComponentId: string;
-  toComponentId: string;
+  connectedBy: CableConnectedByType;
 }

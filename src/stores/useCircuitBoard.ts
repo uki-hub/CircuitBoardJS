@@ -1,18 +1,15 @@
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
-import PositionModel from "../models/PositionModel";
 import ComponentModel from "../models/ComponentModel";
-import CablingSourceModel from "../models/CablingSourceModel";
-import CableModel from "../models/CableModel";
 import ComponentEventType from "../types/ComponentEventType";
 import ConnectedSourceModel from "../models/ConnectedSourceModel";
 import BoardInfoModel from "../models/BoardInfoModel";
-import { KonvaEventObject } from "konva/lib/Node";
-import PointerTargetInfoModel from "../models/PointerTargetInfoModel";
 import { parseDragPayload } from "../lib/Common";
 import CollectionModel from "../models/CollectionModel";
 import CircuitBoard from "../views/CircuitBoard/CircuitBoard";
 import CircuitBoardEngine from "../lib/CircuitBoardEngine";
+import CircuitBoardState from "./useCircuitBoardState";
+import Konva from "konva";
 
 const _defaultBoard: BoardInfoModel = {
   width: 800,
@@ -20,76 +17,6 @@ const _defaultBoard: BoardInfoModel = {
   gridSize: 20,
   lineSize: 1,
 };
-
-interface EngineState {
-  engine: CircuitBoardEngine;
-}
-
-interface BoardState {
-  boardInfo: BoardInfoModel;
-}
-
-interface PointerState {
-  pointerPos: PositionModel;
-  __pointerTargetInfo?: PointerTargetInfoModel;
-
-  setPointerPos: (pos: PositionModel) => void;
-  __setPointerTargetInfo: () => void;
-}
-
-interface GridPointState {
-  showGridPoint: boolean;
-  gridPointPos: PositionModel;
-}
-
-interface CabligState {
-  isCabling: boolean;
-  cablingSource?: CablingSourceModel;
-  cablingFrom?: PositionModel;
-  cablingTo?: PositionModel;
-  cables: CableModel[];
-
-  onStartCabling: (info: PointerTargetInfoModel) => void;
-  onCabling: () => void;
-  onStopCabling: (info: PointerTargetInfoModel) => void;
-  removeCable: (cableId: string) => void;
-  getCablingPos: () => number[];
-}
-
-interface ComponentFrameState {
-  frameComponentId?: string;
-  isFrameVisible: boolean;
-
-  openFrame: (componentId: string) => void;
-  closeFrame: () => void;
-}
-
-interface ComponentsState {
-  components: ComponentModel[]; //cable and component in here, create component base class cableExtendBaseComponent
-
-  addComponent: (newComponent: ComponentModel) => void;
-  removeComponent: (componentId: string) => void;
-  onPinConnected: (componentId: string, source: ConnectedSourceModel) => void;
-  onComponentEvent: (componentId: string, event: ComponentEventType) => void;
-
-  updateComponentInfo: (componentId: string, data: { displayName?: string; pos?: PositionModel }) => void;
-}
-
-interface BoardEvent {
-  rootDragOverHandler: (e: DragEvent) => void;
-  rootDropHandler: (e: DragEvent) => void;
-
-  boardMouseDownHandler: (e: KonvaEventObject<MouseEvent>) => void;
-  boardMouseUpHandler: (e: KonvaEventObject<MouseEvent>) => void;
-  boardMouseMoveHandler: (e: KonvaEventObject<MouseEvent>) => void;
-  boardDragMoveHandler: (e: KonvaEventObject<DragEvent>) => void;
-
-  componentClickHandler: (componentId: string) => void;
-  componentDragMoveHandler: (componentId: string) => void;
-  componentDragEndHandler: (componentId: string) => void;
-}
-
-type CircuitBoardState = EngineState & BoardState & PointerState & CabligState & GridPointState & ComponentFrameState & ComponentsState & BoardEvent;
 
 // properties start with (get, set, add, remove, on, open, close) is a function
 const useCircuitBoard = create(
@@ -99,6 +26,18 @@ const useCircuitBoard = create(
 
     // *** BoardState ***
     boardInfo: _defaultBoard,
+    resetBoardActivities: () => {
+      //reset all activities
+      set((state) => {
+        state.showGridPoint = true;
+        state.isCabling = false;
+        state.isFrameVisible = false;
+        state.cablingSource = undefined;
+        state.frameComponentId = undefined;
+        state.cablingFrom = undefined;
+        state.cablingTo = undefined;
+      });
+    },
 
     // *** PointerState ***
     pointerPos: {
@@ -132,7 +71,7 @@ const useCircuitBoard = create(
     },
 
     // *** GridPointState ***
-    showGridPoint: false,
+    showGridPoint: true,
     gridPointPos: {
       x: 0,
       y: 0,
@@ -145,12 +84,12 @@ const useCircuitBoard = create(
     cablingTo: undefined,
     cables: [],
 
-    onStartCabling: (info) => {
-      const { engine, gridPointPos, isCabling, isFrameVisible } = get();
+    onStartCabling: (targetInfo) => {
+      const { engine, gridPointPos, isCabling, showGridPoint } = get();
 
-      if (isCabling || isFrameVisible) return;
+      if (isCabling || !showGridPoint) return;
 
-      if (info.targetType == "component" || info.targetType == "frame") return;
+      if (targetInfo.targetType == "component" || targetInfo.targetType == "frame") return;
 
       const posStart = gridPointPos;
 
@@ -160,8 +99,9 @@ const useCircuitBoard = create(
         state.cablingTo = posStart;
         state.cablingSource = {
           newCableId: engine.generateID("cable"),
-          fromId: info.id,
-          fromComponentType: info.targetType,
+          type: targetInfo.targetType,
+          id: targetInfo.id,
+          fromComponentId: targetInfo.componentId,
         };
       });
     },
@@ -178,30 +118,75 @@ const useCircuitBoard = create(
       });
     },
 
-    onStopCabling: (info) => {
-      const { isCabling, cablingSource, cablingFrom, cablingTo } = get();
+    onStopCabling: (targetInfo) => {
+      const { isCabling, cablingSource, cablingFrom, cablingTo, cables, resetBoardActivities, components } = get();
 
       if (!isCabling) return;
 
-      if (info.targetType == "component" || info.targetType == "frame") return;
+      if (targetInfo.targetType == "component" || targetInfo.targetType == "frame") return;
 
       if (cablingFrom?.x == cablingTo?.x && cablingFrom?.y == cablingTo?.y) return;
 
       set((state) => {
+        const connectedCables: string[] = [];
+
+        // FROM - handle cable source
+        switch (cablingSource?.type) {
+          case "cable": // connect new cable to cable source
+            const cableSourceIndex = cables.findIndex((c) => c.id == cablingSource.id);
+
+            connectedCables.push(state.cables[cableSourceIndex].id);
+
+            // add connected cable to cable source
+            state.cables[cableSourceIndex].connectedCableIds.push(cablingSource!.newCableId);
+            break;
+
+          case "pin":
+            const componentSourceIndex = components.findIndex((c) => c.id == cablingSource.fromComponentId);
+            const componentSource = components[componentSourceIndex];
+            const pinSourceIndex = componentSource.pins.findIndex((p) => p.id == cablingSource.id);
+
+            // add connnected source to pin of component source
+            state.components[componentSourceIndex].pins[pinSourceIndex].connectedSources.push({
+              cableId: cablingSource.newCableId,
+              connectedBy: "from",
+            });
+            break;
+        }
+
+        // TO - handle cable target
+        switch (targetInfo.targetType) {
+          case "cable": // connect new cable to cable target
+            const cableTargetIndex = cables.findIndex((c) => c.id == targetInfo.id);
+
+            connectedCables.push(state.cables[cableTargetIndex].id);
+
+            // add connected cable to cable target
+            state.cables[cableTargetIndex].connectedCableIds.push(cablingSource!.newCableId);
+            break;
+
+          case "pin":
+            const componentTargetIndex = components.findIndex((c) => c.id == targetInfo.componentId);
+            const componentTarget = components[componentTargetIndex];
+            const pinTargetIndex = componentTarget.pins.findIndex((p) => p.id == targetInfo.id);
+
+            // add connect souce to pin of component target
+            state.components[componentTargetIndex].pins[pinTargetIndex].connectedSources.push({
+              cableId: cablingSource!.newCableId,
+              connectedBy: "to",
+            });
+            break;
+        }
+
         state.cables.push({
-          active: false,
           id: cablingSource?.newCableId!,
-          isRoot: true,
           from: cablingFrom!,
           to: cablingTo!,
-          cables: [],
+          connectedCableIds: connectedCables,
         });
-
-        state.isCabling = false;
-        state.cablingFrom = undefined;
-        state.cablingTo = undefined;
-        state.cablingSource = undefined;
       });
+
+      resetBoardActivities();
     },
 
     removeCable: (cableId: string) => {},
@@ -228,6 +213,8 @@ const useCircuitBoard = create(
 
     openFrame: (componentId: string) => {
       set((state) => {
+        state.showGridPoint = false;
+
         state.isFrameVisible = true;
         state.frameComponentId = componentId;
       });
@@ -235,6 +222,8 @@ const useCircuitBoard = create(
 
     closeFrame: () => {
       set((state) => {
+        state.showGridPoint = true;
+
         state.isFrameVisible = false;
         state.frameComponentId = undefined;
       });
@@ -244,6 +233,10 @@ const useCircuitBoard = create(
     components: [],
 
     addComponent: (newComponent: ComponentModel) => {
+      const { resetBoardActivities } = get();
+
+      resetBoardActivities();
+
       set((state) => {
         state.components.push(newComponent);
       });
@@ -256,13 +249,11 @@ const useCircuitBoard = create(
     onComponentEvent: (componentId: string, event: ComponentEventType) => {},
 
     updateComponentInfo: (componentId, info) => {
-      const { components } = get();
+      const { components, updateComponentConnectedCables } = get();
 
-      const i = components.findIndex((c) => c.id == componentId);
+      const componentIndex = components.findIndex((c) => c.id == componentId);
 
-      if (i == -1) return;
-
-      let updatedComponent = components[i];
+      let updatedComponent = components[componentIndex];
 
       updatedComponent = {
         ...updatedComponent,
@@ -271,8 +262,43 @@ const useCircuitBoard = create(
       };
 
       set((state) => {
-        state.components[i] = updatedComponent;
+        state.components[componentIndex] = updatedComponent;
       });
+
+      updateComponentConnectedCables(updatedComponent.id); // this only update from engine but the state is not updated
+    },
+
+    updateComponentConnectedCables: (componentId) => {
+      const { engine, components, cables } = get();
+
+      const component = components.find((c) => c.id == componentId)!;
+
+      for (let i = 0; i < component.pins.length; i++) {
+        const pin = component.pins[i];
+
+        if (pin.connectedSources.length == 0) continue;
+
+        for (let j = 0; j < pin.connectedSources.length; j++) {
+          const connectedSource = pin.connectedSources[j];
+
+          const cableIndex = cables.findIndex((c) => c.id == connectedSource.cableId);
+
+          const pinPos = engine.getPinPos(pin.id);
+
+          const cable = engine.getComponent(cables[cableIndex].id)! as Konva.Line;
+          const cablePoints = cable.points();
+
+          switch (connectedSource.connectedBy) {
+            case "from":
+              cable.points([pinPos.x, pinPos.y, cablePoints[2], cablePoints[3]]);
+              break;
+
+            case "to":
+              cable.points([cablePoints[0], cablePoints[1], pinPos.x, pinPos.y]);
+              break;
+          }
+        }
+      }
     },
 
     // *** BoardEvent ***
@@ -299,7 +325,7 @@ const useCircuitBoard = create(
 
       const stage = engine.getStage();
 
-      if(stage == null) return;
+      if (stage == null) return;
 
       const pos = stage.getPointerPosition();
 
@@ -373,12 +399,13 @@ const useCircuitBoard = create(
     },
 
     componentDragMoveHandler: (componentId) => {
-      const { engine } = get();
+      const { engine, updateComponentConnectedCables } = get();
 
       const componentPos = engine.getComponentPos(componentId);
       const gridPos = engine.calculateClosetGrid(componentPos);
 
       engine.getComponent(componentId)?.setPosition(gridPos);
+      updateComponentConnectedCables(componentId);
     },
 
     componentDragEndHandler: (componentId) => {
@@ -391,6 +418,8 @@ const useCircuitBoard = create(
 
       updateComponentInfo(componentId, { pos: gridPos });
     },
+
+    pinMouseUpHandler: (_) => {},
   }))
 );
 

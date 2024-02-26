@@ -49,7 +49,7 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
       onClick={(_) => componentClickHandler(id)}
     >
       {children}
-      <PinConnector.fromArray pins={pins} />
+      <PinConnector.fromArray componentId={id} pins={pins} />
       <Frame show={showFrame} prompts={{ Hapus: () => alert("Hapus"), Hide: () => alert("Hide") }} componentHeight={height} componentWidth={width} />
     </Group>
   );

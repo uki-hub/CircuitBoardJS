@@ -1,0 +1,86 @@
+import { KonvaEventObject } from "konva/lib/Node";
+import CircuitBoardEngine from "../lib/CircuitBoardEngine";
+import BoardInfoModel from "../models/BoardInfoModel";
+import CableModel from "../models/CableModel";
+import CablingSourceModel from "../models/CablingSourceModel";
+import ComponentModel from "../models/ComponentModel";
+import ConnectedSourceModel from "../models/ConnectedSourceModel";
+import PointerTargetInfoModel from "../models/PointerTargetInfoModel";
+import PositionModel from "../models/PositionModel";
+import ComponentEventType from "../types/ComponentEventType";
+
+export interface EngineState {
+  engine: CircuitBoardEngine;
+}
+
+export interface BoardState {
+  boardInfo: BoardInfoModel;
+  resetBoardActivities: () => void;
+}
+
+export interface PointerState {
+  pointerPos: PositionModel;
+  __pointerTargetInfo?: PointerTargetInfoModel;
+
+  setPointerPos: (pos: PositionModel) => void;
+  __setPointerTargetInfo: () => void;
+}
+
+export interface GridPointState {
+  showGridPoint: boolean;
+  gridPointPos: PositionModel;
+}
+
+export interface CabligState {
+  isCabling: boolean;
+  cablingSource?: CablingSourceModel;
+  cablingFrom?: PositionModel;
+  cablingTo?: PositionModel;
+  cables: CableModel[];
+
+  onStartCabling: (targetInfo: PointerTargetInfoModel) => void;
+  onCabling: () => void;
+  onStopCabling: (targetInfo: PointerTargetInfoModel) => void;
+  removeCable: (cableId: string) => void;
+  getCablingPos: () => number[];
+}
+
+export interface ComponentFrameState {
+  frameComponentId?: string;
+  isFrameVisible: boolean;
+
+  openFrame: (componentId: string) => void;
+  closeFrame: () => void;
+}
+
+export interface ComponentsState {
+  components: ComponentModel[];
+
+  addComponent: (newComponent: ComponentModel) => void;
+  removeComponent: (componentId: string) => void;
+  onPinConnected: (componentId: string, source: ConnectedSourceModel) => void;
+  onComponentEvent: (componentId: string, event: ComponentEventType) => void;
+
+  updateComponentInfo: (componentId: string, data: { displayName?: string; pos?: PositionModel }) => void;
+  updateComponentConnectedCables: (componentId: string) => void;
+}
+
+export interface Events {
+  rootDragOverHandler: (e: DragEvent) => void;
+  rootDropHandler: (e: DragEvent) => void;
+
+  boardMouseDownHandler: (e: KonvaEventObject<MouseEvent>) => void;
+  boardMouseUpHandler: (e: KonvaEventObject<MouseEvent>) => void;
+  boardMouseMoveHandler: (e: KonvaEventObject<MouseEvent>) => void;
+  boardDragMoveHandler: (e: KonvaEventObject<DragEvent>) => void;
+
+  componentClickHandler: (componentId: string) => void;
+  componentDragMoveHandler: (componentId: string) => void;
+  componentDragEndHandler: (componentId: string) => void;
+
+  pinMouseUpHandler: ({ pinId, componentId }: { pinId: string; componentId: string }) => void;
+}
+
+type CircuitBoardState = EngineState & BoardState & PointerState & CabligState & GridPointState & ComponentFrameState & ComponentsState & Events;
+
+export default CircuitBoardState;

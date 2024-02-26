@@ -28,7 +28,7 @@ class CircuitBoardEngine {
 
     let id = target?.id() ?? "";
     let targetType: ComponentType = target?.getAttrs()["componentType"] as ComponentType;
-    let componentId: string = "";
+    let componentId: string | undefined = undefined;
 
     if (targetType == "pin") componentId = target?.parent?.attrs["id"];
 
@@ -54,27 +54,21 @@ class CircuitBoardEngine {
       targetType = target2?.getAttrs()["componentType"] as ComponentType;
     }
 
-    //find in state components list
+    //find in state cable list
     if (targetType == null) {
-      //pin
+      const filteredCables = cables.filter((c) => (c.from.x == pos.x && c.from.y == pos.y) || (c.to.x == pos.x && c.to.y == pos.y));
 
-      //cable
-      if (targetType == null) {
-        const filteredCables = cables.filter((c) => (c.from.x == pos.x && c.from.y == pos.y) || (c.to.x == pos.x && c.to.y == pos.y));
+      const cable = filteredCables.pop();
 
-        const cable = filteredCables.pop();
-
-        if (cable) {
-          id = cable.id;
-          targetType = "cable";
-        }
+      if (cable) {
+        id = cable.id;
+        targetType = "cable";
       }
     }
 
     if (targetType == null) {
       id = "__board__";
       targetType = "board";
-      componentId = "__board__";
     }
 
     return {
@@ -123,6 +117,12 @@ class CircuitBoardEngine {
     const component = this.getComponent(id);
 
     return component!.getPosition();
+  };
+
+  getPinPos = (id: string): PositionModel => {
+    const component = this.getComponent(id);
+
+    return component!.getAbsolutePosition();
   };
 }
 

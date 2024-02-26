@@ -30,38 +30,38 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
       {
         id: engine.generateID("pin"),
         connected: false,
-        active: false,
         pos: {
           x: 0,
           y: 0,
         },
+        connectedSources: [],
       },
       {
         id: engine.generateID("pin"),
         connected: false,
-        active: false,
         pos: {
           x: 40,
           y: 0,
         },
+        connectedSources: [],
       },
       {
         id: engine.generateID("pin"),
         connected: false,
-        active: false,
         pos: {
           x: 0,
           y: 40,
         },
+        connectedSources: [],
       },
       {
         id: engine.generateID("pin"),
         connected: false,
-        active: false,
         pos: {
           x: 40,
           y: 40,
         },
+        connectedSources: [],
       },
     ],
     logic: (state) => {

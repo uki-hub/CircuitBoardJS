@@ -6,16 +6,12 @@ const DevPanel = () => {
 
   return (
     <div className="w-full h-full overflow-y-auto bg-green-500">
-      <div className="flex w-full">
-        <div
-          className="p-3 bg-white"
-          onClick={() => {
-            SimpleBox.Create({
-              initialPos: { x: 200, y: 100 },
-            });
-          }}
-        >
-          Add Simple Box
+      <div className="flex w-full gap-1">
+        <div className="p-3 bg-white" onClick={() => console.log(circuitBoard.components)}>
+          Log Components
+        </div>
+        <div className="p-3 bg-white" onClick={() => console.log(circuitBoard.cables)}>
+          Log Cables
         </div>
       </div>
       <div className="flex flex-col gap-2">

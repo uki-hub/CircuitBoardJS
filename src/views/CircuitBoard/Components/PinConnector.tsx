@@ -1,39 +1,58 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Circle } from "react-konva";
 import PinConnectorModel from "../../../models/PinConnectorModel";
 import useCircuitBoard from "../../../stores/useCircuitBoard";
+import Konva from "konva";
+import { useShallow } from "zustand/react/shallow";
 
 interface PinConnectorProps {
+  componentId: string;
   pin: PinConnectorModel;
 }
 
-const PinConnector = ({ pin }: PinConnectorProps) => {
-  const { gridSize } = useCircuitBoard.getState().boardInfo;
+const PinConnector = ({ componentId, pin }: PinConnectorProps) => {
+  const { boardInfo, pinMouseUpHandler } = useCircuitBoard(
+    useShallow((state) => ({
+      boardInfo: state.boardInfo,
+      pinMouseUpHandler: state.pinMouseUpHandler,
+    }))
+  );
 
   const [hovering, setHovering] = useState(false);
 
+  const ref = useRef<Konva.Circle>(null);
+
+  useEffect(() => {
+    console.log(`${pin.id} rendering...`);
+  }, []);
+
   return (
     <Circle
+      ref={ref}
       componentType="pin"
       id={pin.id}
       {...pin.pos}
-      width={gridSize / 2}
-      height={gridSize / 2}
+      width={boardInfo.gridSize / 2}
+      height={boardInfo.gridSize / 2}
       fill={hovering ? "pink" : "red"}
       stroke="black"
       strokeWidth={0.5}
       onMouseMove={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
-      // onMouseDown={console.log}
-      // onMouseUp={console.log}
+      onMouseUp={() =>
+        pinMouseUpHandler({
+          pinId: pin.id,
+          componentId: componentId,
+        })
+      }
     />
   );
 };
 
-PinConnector.fromArray = (props: { pins: PinConnectorModel[] }) => (
+PinConnector.fromArray = ({ componentId, pins }: { componentId: string; pins: PinConnectorModel[] }) => (
   <>
-    {props.pins.map((pin, i) => (
-      <PinConnector key={i} pin={pin} />
+    {pins.map((pin, i) => (
+      <PinConnector key={i} componentId={componentId} pin={pin} />
     ))}
   </>
 );
