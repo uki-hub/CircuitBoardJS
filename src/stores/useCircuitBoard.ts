@@ -248,7 +248,7 @@ const useCircuitBoard = create(
 
     onComponentEvent: (componentId: string, event: ComponentEventType) => {},
 
-    updateComponentInfo: (componentId, info) => {
+    updateComponentInfo: (componentId, data) => {
       const { components, updateComponentConnectedCables } = get();
 
       const componentIndex = components.findIndex((c) => c.id == componentId);
@@ -257,18 +257,18 @@ const useCircuitBoard = create(
 
       updatedComponent = {
         ...updatedComponent,
-        displayName: info.displayName ?? updatedComponent.displayName,
-        pos: info.pos ?? updatedComponent.pos,
+        displayName: data.displayName ?? updatedComponent.displayName,
+        pos: data.pos ?? updatedComponent.pos,
       };
 
       set((state) => {
         state.components[componentIndex] = updatedComponent;
       });
 
-      updateComponentConnectedCables(updatedComponent.id); // this only update from engine but the state is not updated
+      updateComponentConnectedCables(updatedComponent.id, true); // this only update from engine but the state is not updated
     },
 
-    updateComponentConnectedCables: (componentId) => {
+    updateComponentConnectedCables: (componentId, updateState = false) => {
       const { engine, components, cables } = get();
 
       const component = components.find((c) => c.id == componentId)!;
@@ -296,6 +296,12 @@ const useCircuitBoard = create(
             case "to":
               cable.points([cablePoints[0], cablePoints[1], pinPos.x, pinPos.y]);
               break;
+          }
+
+          if (updateState) {
+            set((state) => {
+              state.cables[cableIndex][connectedSource.connectedBy] = pinPos;
+            });
           }
         }
       }

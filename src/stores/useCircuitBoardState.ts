@@ -8,6 +8,7 @@ import ConnectedSourceModel from "../models/ConnectedSourceModel";
 import PointerTargetInfoModel from "../models/PointerTargetInfoModel";
 import PositionModel from "../models/PositionModel";
 import ComponentEventType from "../types/ComponentEventType";
+import { CableConnectedByType } from "../models/_Types";
 
 export interface EngineState {
   engine: CircuitBoardEngine;
@@ -62,7 +63,7 @@ export interface ComponentsState {
   onComponentEvent: (componentId: string, event: ComponentEventType) => void;
 
   updateComponentInfo: (componentId: string, data: { displayName?: string; pos?: PositionModel }) => void;
-  updateComponentConnectedCables: (componentId: string) => void;
+  updateComponentConnectedCables: (componentId: string, updateState?: boolean) => void;
 }
 
 export interface Events {
