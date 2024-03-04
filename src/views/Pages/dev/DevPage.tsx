@@ -11,7 +11,6 @@ const DevPage = () => {
           <CollectionPanel />
           <CircuitBoard />
         </div>
-
         <DevStatus />
       </div>
       <DevPanel />

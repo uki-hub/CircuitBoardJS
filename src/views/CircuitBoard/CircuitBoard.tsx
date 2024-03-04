@@ -9,6 +9,7 @@ import SimpleBox from "./Collections/SimpleBox";
 import { CollectionType } from "../../models/_Types";
 import PositionModel from "../../models/PositionModel";
 import ComponentModel from "../../models/ComponentModel";
+import Power from "./Collections/Power";
 
 const CircuitBoard = () => {
   const { engine, boardInfo, rootDropHandler, rootDragOverHandler } = useCircuitBoard.getState();
@@ -45,6 +46,10 @@ CircuitBoard.CreateComponent = ({ type, pos }: CircuitBoardCreateComponentProps)
   switch (type) {
     case "SimpleBox":
       addComponent(SimpleBox.Create({ initialPos: pos }) as unknown as ComponentModel<never, never>);
+      break;
+   
+      case "Power":
+      addComponent(Power.Create({ initialPos: pos }) as unknown as ComponentModel<never, never>);
       break;
   }
 };

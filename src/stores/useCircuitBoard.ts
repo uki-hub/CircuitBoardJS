@@ -130,6 +130,9 @@ const useCircuitBoard = create(
       set((state) => {
         const connectedCables: string[] = [];
 
+        let connectedPinId: string | undefined;
+        let connectedComponentId: string | undefined;
+
         // FROM - handle cable source
         switch (cablingSource?.type) {
           case "cable": // connect new cable to cable source
@@ -151,6 +154,9 @@ const useCircuitBoard = create(
               cableId: cablingSource.newCableId,
               connectedBy: "from",
             });
+
+            connectedComponentId = state.components[componentSourceIndex].id;
+            connectedPinId = state.components[componentSourceIndex].pins[pinSourceIndex].id;
             break;
         }
 
@@ -175,6 +181,9 @@ const useCircuitBoard = create(
               cableId: cablingSource!.newCableId,
               connectedBy: "to",
             });
+
+            connectedComponentId = state.components[componentTargetIndex].id;
+            connectedPinId = state.components[componentTargetIndex].pins[pinTargetIndex].id;
             break;
         }
 
@@ -183,6 +192,10 @@ const useCircuitBoard = create(
           from: cablingFrom!,
           to: cablingTo!,
           connectedCableIds: connectedCables,
+          connectedPin: connectedPinId == undefined ? undefined :  {
+            componentId: connectedComponentId!,
+            id: connectedPinId!,
+          },
         });
       });
 

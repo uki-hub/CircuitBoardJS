@@ -5,4 +5,8 @@ export default interface CableModel {
   from: PositionModel;
   to: PositionModel;
   connectedCableIds: string[];
+  connectedPin?: {
+    id: string;
+    componentId: string;
+  };
 }

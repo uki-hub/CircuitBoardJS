@@ -79,7 +79,9 @@ class CircuitBoardEngine {
   };
 
   // PUBLIC METHOD
-  run() {}
+  run() {
+    
+  }
 
   setStage = (stage: Konva.Stage) => (this.#_stage = stage);
 

@@ -9,7 +9,7 @@ import useCircuitBoard from "../../../stores/useCircuitBoard";
 const SimpleBox = (props: ComponentModel<SimpleBoxState, SimpleBoxPrompt>) => {
   return (
     <BaseComponent<SimpleBoxState, SimpleBoxPrompt> {...props} type="SimpleBox" displayName="SimpleBox">
-      <Rect componentType="component" id={props.id} width={40} height={40} fill="black" />
+      <Rect componentType="component" id={props.id} width={40} height={40} fill={props.state.hidup ? "green" : "black"} />
     </BaseComponent>
   );
 };
@@ -29,45 +29,54 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
     pins: [
       {
         id: engine.generateID("pin"),
-        connected: false,
         pos: {
           x: 0,
           y: 0,
         },
         connectedSources: [],
+        active: false,
+        type: "in",
       },
       {
         id: engine.generateID("pin"),
-        connected: false,
         pos: {
           x: 40,
           y: 0,
         },
         connectedSources: [],
+        active: false,
+        type: "in",
       },
       {
         id: engine.generateID("pin"),
-        connected: false,
         pos: {
           x: 0,
           y: 40,
         },
         connectedSources: [],
+        active: false,
+        type: "out",
       },
       {
         id: engine.generateID("pin"),
-        connected: false,
         pos: {
           x: 40,
           y: 40,
         },
         connectedSources: [],
+        active: false,
+        type: "out",
       },
     ],
-    logic: (state) => {
+    logic: (state, pins) => {
+      const oldPins = [...pins];
+
       return {
-        active: false,
-        hidup: false,
+        state: {
+          active: true,
+          hidup: true,
+        },
+        pins: [],
       };
     },
     prompts: (state) => ({
@@ -89,8 +98,8 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
       }),
     },
     state: {
-      active: true,
-      hidup: true,
+      active: false,
+      hidup: false,
     },
   };
 
