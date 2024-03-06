@@ -1,5 +1,4 @@
 import { Rect, Text } from "react-konva";
-import PositionModel from "../../../models/PositionModel";
 import useCircuitBoard from "../../../stores/useCircuitBoard";
 
 interface FrameProps extends React.PropsWithChildren {

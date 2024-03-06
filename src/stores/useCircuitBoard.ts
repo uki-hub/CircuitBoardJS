@@ -192,10 +192,14 @@ const useCircuitBoard = create(
           from: cablingFrom!,
           to: cablingTo!,
           connectedCableIds: connectedCables,
-          connectedPin: connectedPinId == undefined ? undefined :  {
-            componentId: connectedComponentId!,
-            id: connectedPinId!,
-          },
+          connectedPin:
+            connectedPinId == undefined
+              ? undefined
+              : {
+                  componentId: connectedComponentId!,
+                  id: connectedPinId!,
+                },
+          isRunning: false,
         });
       });
 

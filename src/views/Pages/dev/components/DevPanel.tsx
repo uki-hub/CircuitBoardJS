@@ -1,3 +1,4 @@
+import { CircuitRunner } from "../../../../lib/CircuitRunner";
 import useCircuitBoard from "../../../../stores/useCircuitBoard";
 import SimpleBox from "../../../CircuitBoard/Collections/SimpleBox";
 
@@ -12,6 +13,9 @@ const DevPanel = () => {
         </div>
         <div className="p-3 bg-white" onClick={() => console.log(circuitBoard.cables)}>
           Log Cables
+        </div>
+        <div className="p-3 bg-white" onClick={() => CircuitRunner()}>
+          RUN
         </div>
       </div>
       <div className="flex flex-col gap-2">
