@@ -8,13 +8,13 @@ import ConnectedSourceModel from "../models/ConnectedSourceModel";
 import PointerTargetInfoModel from "../models/PointerTargetInfoModel";
 import PositionModel from "../models/PositionModel";
 import ComponentEventType from "../types/ComponentEventType";
-import { CableConnectedByType } from "../models/_Types";
 
 export interface EngineState {
   engine: CircuitBoardEngine;
 }
 
 export interface BoardState {
+  isRunning: boolean;
   boardInfo: BoardInfoModel;
   resetBoardActivities: () => void;
 }
@@ -66,6 +66,12 @@ export interface ComponentsState {
   updateComponentConnectedCables: (componentId: string, updateState?: boolean) => void;
 }
 
+export interface RunningState {
+  run: () => void;
+  runningCables: CableModel[];
+  runningComponents: ComponentModel[];
+}
+
 export interface Events {
   rootDragOverHandler: (e: DragEvent) => void;
   rootDropHandler: (e: DragEvent) => void;
@@ -82,6 +88,14 @@ export interface Events {
   pinMouseUpHandler: ({ pinId, componentId }: { pinId: string; componentId: string }) => void;
 }
 
-type CircuitBoardState = EngineState & BoardState & PointerState & CabligState & GridPointState & ComponentFrameState & ComponentsState & Events;
+type CircuitBoardState = EngineState &
+  BoardState &
+  PointerState &
+  CabligState &
+  GridPointState &
+  ComponentFrameState &
+  ComponentsState &
+  RunningState &
+  Events;
 
 export default CircuitBoardState;

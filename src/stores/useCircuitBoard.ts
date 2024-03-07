@@ -25,6 +25,7 @@ const useCircuitBoard = create(
     engine: new CircuitBoardEngine(_defaultBoard),
 
     // *** BoardState ***
+    isRunning: false,
     boardInfo: _defaultBoard,
     resetBoardActivities: () => {
       //reset all activities
@@ -199,7 +200,6 @@ const useCircuitBoard = create(
                   componentId: connectedComponentId!,
                   id: connectedPinId!,
                 },
-          isRunning: false,
         });
       });
 
@@ -323,6 +323,13 @@ const useCircuitBoard = create(
         }
       }
     },
+
+    // *** RunningState ***
+    run: () => {
+      
+    },
+    runningCables: [],
+    runningComponents: [],
 
     // *** BoardEvent ***
     boardMouseDownHandler: (_) => {

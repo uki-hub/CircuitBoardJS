@@ -1,4 +1,4 @@
-import ElectricalPayloadModel from "../models/ElectricalPayloadModel";
+import ElectricalPayloadModel from "../models/ElectricalStatusModel";
 import { ComponentType } from "../models/_Types";
 import useCircuitBoard from "../stores/useCircuitBoard";
 
@@ -82,6 +82,7 @@ const connectTo = (props: ConnectToProps) => {
     case "cable":
       //continue previous electricalPayload to all connectedCables exclude itself(cableId)
       //pass root props as false, because its only true if the cable from pin
+
       break;
   }
 

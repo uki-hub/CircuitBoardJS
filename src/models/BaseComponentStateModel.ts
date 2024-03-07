@@ -1,3 +1,5 @@
+import ElectricalStatusModel from './ElectricalStatusModel';
+
 export default interface BaseComponentStateModel {
-  active: boolean;
+  status: ElectricalStatusModel;
 }

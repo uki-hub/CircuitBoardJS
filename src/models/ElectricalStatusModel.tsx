@@ -1,4 +1,4 @@
-export default interface ElectricalPayloadModel {
+export default interface ElectricalStatusModel {
   active: boolean;
   voltage: number;
   current: number;
