@@ -68,8 +68,6 @@ export interface ComponentsState {
 
 export interface RunningState {
   run: () => void;
-  runningCables: CableModel[];
-  runningComponents: ComponentModel[];
 }
 
 export interface Events {

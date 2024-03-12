@@ -1,6 +1,6 @@
 ## To do
 ---
-  * 
+  * Error if the cable connected pin to pin o---o
   
 
 

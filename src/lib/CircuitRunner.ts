@@ -1,10 +1,11 @@
 import ElectricalPayloadModel from "../models/ElectricalStatusModel";
 import { ComponentType } from "../models/_Types";
 import useCircuitBoard from "../stores/useCircuitBoard";
+import ComponentModel from "../models/ComponentModel";
+import BaseComponentStateModel from "../models/BaseComponentStateModel";
 
 interface ConnectToProps {
   root: boolean;
-  cableId: string;
   from: {
     type: ComponentType;
     id: string;
@@ -46,6 +47,7 @@ const CircuitRunner = () => {
           id: source.cableId,
           type: "cable",
         },
+        //payload should be get from power component collection
         payload: {
           active: true,
           current: 0,
@@ -74,87 +76,128 @@ const connectTo = (props: ConnectToProps) => {
   switch (props.to.type) {
     case "pin":
       //run the component logic of this pin
-      //the update component props from the logic result
+      //update component state from the logic result
       //if the result doesnt make eg. pin1 active then ignore
-      //if the result make eg. pin1 activated then connectTo to all connectedResource from the pin with updated payload
+      //if the result make eg. pin1(output) activated then connectTo to all connectedResource from the pin with updated payload
+      const componentIndex = components.findIndex((c) => c.id == props.to.componentId);
+      const component = components[componentIndex];
+
+      const pinIndex = component.pins.findIndex((p) => p.id == props.to.id);
+
+      let resultState: BaseComponentStateModel | undefined;
+
+      //update the running state of component and pin
+      set((state) => {
+        state.components[componentIndex].running = {
+          status: props.payload,
+        };
+
+        state.components[componentIndex].pins[pinIndex].running = {
+          status: props.payload,
+        };
+
+        const updatedComponent = state.components[componentIndex];
+
+        const result = component.logic(updatedComponent.state, updatedComponent.pins);
+
+        state.components[componentIndex].state = result.state;
+
+        resultState = result.state as BaseComponentStateModel;
+      });
+
+      console.log(resultState); 
+
+      if (resultState?.active) {
+        const outPutPins = component.pins.filter((p) => p.type == "out");
+
+        for (let i = 0; i < outPutPins.length; i++) {
+          const outputPin = outPutPins[i];
+
+          for (let j = 0; j < outputPin.connectedSources.length; j++) {
+            const outputConnectedCable = outputPin.connectedSources[j];
+
+            connectTo({
+              root: true,
+              from: {
+                id: outputPin.id,
+                type: "pin",
+                componentId: component.id,
+              },
+              to: {
+                id: outputConnectedCable.cableId,
+                type: "cable",
+              },
+              payload: props.payload,
+            });
+          }
+        }
+      }
       break;
 
     case "cable":
       //continue previous electricalPayload to all connectedCables exclude itself(cableId)
       //pass root props as false, because its only true if the cable from pin
+      //connect to all connectedCables then check if the cable connectedTo pid (pararell cables case -|-|- )
+
+      const cableIndex = cables.findIndex((c) => c.id == props.to.id);
+      const cable = cables[cableIndex];
+
+      //update the running state
+      set((state) => {
+        state.cables[cableIndex].running = {
+          status: props.payload,
+        };
+      });
+
+      //loop all connected cables first
+      for (let i = 0; i < cable.connectedCableIds.length; i++) {
+        const cableId = cable.connectedCableIds[i];
+
+        //skip self loop
+        if (cableId == props.to.id) continue;
+
+        //skip infinite loop from root
+        if (cableId == props.from.id) continue;
+
+        connectTo({
+          root: false,
+          from: props.to,
+          to: {
+            id: cableId,
+            type: "cable",
+          },
+          payload: props.payload,
+        });
+      }
+
+      //check if the current cable has connected Pin
+      //if connecedPin is not null then run the component logic from connectedPin
+      if (props.from.type != "pin" && cable.connectedPin) {
+        const connectedPin = cable.connectedPin!;
+
+        const componentIndex = components.findIndex((c) => c.id == connectedPin.componentId);
+        const component = components[componentIndex];
+
+        const pinIndex = component.pins.findIndex((p) => p.id == connectedPin.id);
+        const pin = component.pins[pinIndex];
+
+        connectTo({
+          root: false,
+          from: {
+            id: cable.id,
+            type: "cable",
+          },
+          to: {
+            id: pin.id,
+            type: "pin",
+            componentId: component.id,
+          },
+          payload: props.payload,
+        });
+      }
 
       break;
   }
-
-
-  // const connectedCableIndex = cables.findIndex((c) => c.id == props.from.id);
-  // const connectedCable = cables[connectedCableIndex];
-
-  // if (!connectedCable.connectedPin) {
-  //   const connectedComponentIndex = components.findIndex((c) => c.id == connectedCable.connectedPin?.componentId);
-  //   const connectedComponent = components[connectedComponentIndex];
-
-  //   const updatedPins = [...connectedComponent.pins];
-  //   const updatedPinIndex = updatedPins.findIndex((u) => u.id == connectedCable.connectedPin?.id);
-
-  //   updatedPins[updatedPinIndex] = {
-  //     ...updatedPins[updatedPinIndex],
-  //     active: props.payload.active,
-  //   };
-
-  //   const logicResult = connectedComponent.logic(connectedComponent.state, updatedPins);
-
-  //   set((state) => {
-  //     state.components[connectedComponentIndex].state = logicResult.state;
-  //     state.components[connectedComponentIndex].pins = logicResult.pins;
-  //   });
-
-  //   for (let i = 0; i < logicResult.pins.length; i++) {
-  //     const pin = logicResult.pins[i];
-
-  //     if (!pin.active) continue;
-
-  //     for (let j = 0; j < pin.connectedSources.length; j++) {
-  //       const source = pin.connectedSources[j];
-
-  //       connectTo({
-  //         root: true,
-  //         from: {
-  //           id: pin.id,
-  //           componentId: connectedComponent.id,
-  //           type: "pin",
-  //         },
-  //         to: {
-  //           id: source.cableId,
-  //           type: "cable",
-  //         },
-  //         payload: props.payload,
-  //       });
-  //     }
-  //   }
-  // }
-
-  // set((state) => {
-  //   state.cables[connectedCableIndex].payload = props.payload;
-  // });
-
-  // //cable to cable
-  // for (let i = 0; i < connectedCable.connectedCableIds.length; i++) {
-  //   const cableTargetId = connectedCable.connectedCableIds[i];
-
-  //   connectTo({
-  //     root: false,
-  //     payload: props.payload,
-  //     from: {
-  //       id: connectedCable.id,
-  //       type: "cable",
-  //     },
-  //     to: {
-  //       id: cableTargetId,
-  //       type: "cable",
-  //     },
-  //   });
-  // }
 };
 
 export { CircuitRunner };

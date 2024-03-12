@@ -2,6 +2,7 @@ import ComponentEventType from "../types/ComponentEventType";
 import BaseComponentPromptModel from "./BaseComponentPromptModel";
 import BaseComponentStateModel from "./BaseComponentStateModel";
 import ComponentLogicResultModel from "./ComponentLogicResultModel";
+import ElectricalStatusModel from "./ElectricalStatusModel";
 import PinConnectorModel from "./PinConnectorModel";
 import PositionModel from "./PositionModel";
 import { CollectionType } from "./_Types";
@@ -19,8 +20,12 @@ export default interface ComponentModel<S extends BaseComponentStateModel = neve
   // the result will replaced the old data of this component in state.components
   // declare this function logic in their collection component eg. (Power.tsx)
   logic: (state: S, pins: PinConnectorModel[]) => ComponentLogicResultModel<S>;
-  
+
   events: Record<ComponentEventType, (state: S) => S>;
   prompts: (state: S) => P;
   state: S;
+  
+  running?: {
+    status: ElectricalStatusModel;
+  };
 }

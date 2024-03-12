@@ -34,7 +34,6 @@ Power.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<PowerS
           y: 20,
         },
         connectedSources: [],
-        active: true,
         type: "out",
       },
     ],

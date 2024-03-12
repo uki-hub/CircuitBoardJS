@@ -188,12 +188,14 @@ const useCircuitBoard = create(
             break;
         }
 
+        //handle if from and to componentType is pin
+        //insert from pin and to pin into connectedPins
         state.cables.push({
           id: cablingSource?.newCableId!,
           from: cablingFrom!,
           to: cablingTo!,
           connectedCableIds: connectedCables,
-          connectedPin:
+          connectedPins:
             connectedPinId == undefined
               ? undefined
               : {
@@ -328,8 +330,6 @@ const useCircuitBoard = create(
     run: () => {
       
     },
-    runningCables: [],
-    runningComponents: [],
 
     // *** BoardEvent ***
     boardMouseDownHandler: (_) => {

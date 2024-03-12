@@ -1,4 +1,5 @@
 import ConnectedSourceModel from "./ConnectedSourceModel";
+import ElectricalStatusModel from "./ElectricalStatusModel";
 import PositionModel from "./PositionModel";
 import { PinType } from "./_Types";
 
@@ -6,6 +7,9 @@ export default interface PinConnectorModel {
   id: string;
   pos: PositionModel;
   connectedSources: ConnectedSourceModel[];
-  active: boolean;
   type: PinType;
+
+  running?: {
+    status: ElectricalStatusModel;
+  };
 }

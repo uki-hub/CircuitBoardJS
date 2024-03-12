@@ -9,7 +9,7 @@ import useCircuitBoard from "../../../stores/useCircuitBoard";
 const SimpleBox = (props: ComponentModel<SimpleBoxState, SimpleBoxPrompt>) => {
   return (
     <BaseComponent<SimpleBoxState, SimpleBoxPrompt> {...props} type="SimpleBox" displayName="SimpleBox">
-      <Rect componentType="component" id={props.id} width={40} height={40} fill={props.state.hidup ? "green" : "black"} />
+      <Rect componentType="component" id={props.id} width={40} height={40} fill={props.state.active ? "green" : "black"} />
     </BaseComponent>
   );
 };
@@ -34,7 +34,6 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
           y: 0,
         },
         connectedSources: [],
-        active: false,
         type: "in",
       },
       {
@@ -44,8 +43,7 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
           y: 0,
         },
         connectedSources: [],
-        active: false,
-        type: "in",
+        type: "out",
       },
       {
         id: engine.generateID("pin"),
@@ -54,8 +52,7 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
           y: 40,
         },
         connectedSources: [],
-        active: false,
-        type: "out",
+        type: "in",
       },
       {
         id: engine.generateID("pin"),
@@ -64,17 +61,18 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
           y: 40,
         },
         connectedSources: [],
-        active: false,
         type: "out",
       },
     ],
     logic: (state, pins) => {
-      const oldPins = [...pins];
+      const [p1, p2, p3, p4] = pins;
+
+      const p1Connected = p1.running?.status.active ?? false;
+      const p3Connected = p3.running?.status.active ?? false;
 
       return {
         state: {
-          active: true,
-          hidup: true,
+          active: p1Connected && p3Connected,
         },
         pins: [],
       };
@@ -86,29 +84,23 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
     events: {
       click: (_) => ({
         active: true,
-        hidup: true,
       }),
       mouseDown: (_) => ({
         active: true,
-        hidup: true,
       }),
       mouseUp: (_) => ({
         active: true,
-        hidup: true,
       }),
     },
     state: {
       active: false,
-      hidup: false,
     },
   };
 
   return component;
 };
 
-interface SimpleBoxState extends BaseComponentStateModel {
-  hidup: boolean;
-}
+interface SimpleBoxState extends BaseComponentStateModel {}
 
 interface SimpleBoxPrompt extends BaseComponentPromptModel {
   alert: () => void;
