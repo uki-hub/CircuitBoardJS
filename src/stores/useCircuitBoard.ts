@@ -10,6 +10,7 @@ import CircuitBoard from "../views/CircuitBoard/CircuitBoard";
 import CircuitBoardEngine from "../lib/CircuitBoardEngine";
 import CircuitBoardState from "./useCircuitBoardState";
 import Konva from "konva";
+import ConnectedPinModel from "../models/ConnectedPinModel";
 
 const _defaultBoard: BoardInfoModel = {
   width: 800,
@@ -131,8 +132,7 @@ const useCircuitBoard = create(
       set((state) => {
         const connectedCables: string[] = [];
 
-        let connectedPinId: string | undefined;
-        let connectedComponentId: string | undefined;
+        const connectedPins: ConnectedPinModel[] = [];
 
         // FROM - handle cable source
         switch (cablingSource?.type) {
@@ -156,8 +156,10 @@ const useCircuitBoard = create(
               connectedBy: "from",
             });
 
-            connectedComponentId = state.components[componentSourceIndex].id;
-            connectedPinId = state.components[componentSourceIndex].pins[pinSourceIndex].id;
+            connectedPins.push({
+              id: state.components[componentSourceIndex].pins[pinSourceIndex].id,
+              componentId: state.components[componentSourceIndex].id,
+            });
             break;
         }
 
@@ -183,8 +185,10 @@ const useCircuitBoard = create(
               connectedBy: "to",
             });
 
-            connectedComponentId = state.components[componentTargetIndex].id;
-            connectedPinId = state.components[componentTargetIndex].pins[pinTargetIndex].id;
+            connectedPins.push({
+              id: state.components[componentTargetIndex].pins[pinTargetIndex].id,
+              componentId: state.components[componentTargetIndex].id,
+            });
             break;
         }
 
@@ -195,13 +199,7 @@ const useCircuitBoard = create(
           from: cablingFrom!,
           to: cablingTo!,
           connectedCableIds: connectedCables,
-          connectedPins:
-            connectedPinId == undefined
-              ? undefined
-              : {
-                  componentId: connectedComponentId!,
-                  id: connectedPinId!,
-                },
+          connectedPins: connectedPins,
         });
       });
 
@@ -327,9 +325,7 @@ const useCircuitBoard = create(
     },
 
     // *** RunningState ***
-    run: () => {
-      
-    },
+    run: () => {},
 
     // *** BoardEvent ***
     boardMouseDownHandler: (_) => {

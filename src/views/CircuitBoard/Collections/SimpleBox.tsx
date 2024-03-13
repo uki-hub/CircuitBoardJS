@@ -70,6 +70,8 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
       const p1Connected = p1.running?.status.active ?? false;
       const p3Connected = p3.running?.status.active ?? false;
 
+      console.log("simplebox logic");
+
       return {
         state: {
           active: p1Connected && p3Connected,

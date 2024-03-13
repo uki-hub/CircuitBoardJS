@@ -5,7 +5,10 @@ import ComponentModel from "../models/ComponentModel";
 import BaseComponentStateModel from "../models/BaseComponentStateModel";
 
 interface ConnectToProps {
-  root: boolean;
+  root: {
+    pinId: string;
+    componentId: string;
+  };
   from: {
     type: ComponentType;
     id: string;
@@ -37,7 +40,10 @@ const CircuitRunner = () => {
       const source = connectedSources[iSource];
 
       connectTo({
-        root: true,
+        root: {
+          pinId: power.pins[0].id,
+          componentId: power.id,
+        },
         from: {
           id: power.pins[0].id,
           componentId: power.id,
@@ -105,19 +111,20 @@ const connectTo = (props: ConnectToProps) => {
         resultState = result.state as BaseComponentStateModel;
       });
 
-      console.log(resultState); 
-
       if (resultState?.active) {
-        const outPutPins = component.pins.filter((p) => p.type == "out");
+        const outputPins = component.pins.filter((p) => p.type == "out");
 
-        for (let i = 0; i < outPutPins.length; i++) {
-          const outputPin = outPutPins[i];
+        for (let i = 0; i < outputPins.length; i++) {
+          const outputPin = outputPins[i];
 
           for (let j = 0; j < outputPin.connectedSources.length; j++) {
             const outputConnectedCable = outputPin.connectedSources[j];
 
             connectTo({
-              root: true,
+              root: {
+                pinId: outputPin.id,
+                componentId: component.id,
+              },
               from: {
                 id: outputPin.id,
                 type: "pin",
@@ -149,6 +156,42 @@ const connectTo = (props: ConnectToProps) => {
         };
       });
 
+      //check if the current cable has connected Pin
+      //if connecedPin is not null then run the component logic from connectedPin
+      if ((cable.connectedPins ?? []).length > 0) {
+        const pins = cable.connectedPins!;
+
+        for (let i = 0; i < pins.length; i++) {
+          const connectedPin = pins[i];
+
+          const componentIndex = components.findIndex((c) => c.id == connectedPin.componentId);
+          const component = components[componentIndex];
+
+          const pinIndex = component.pins.findIndex((p) => p.id == connectedPin.id);
+          const pin = component.pins[pinIndex];
+
+          //if the connected pin type is out ignore
+          if (pin.type == "out") continue;
+
+          //if the pin connected the same as root ignore for case pin to pin o---o
+          if (connectedPin.id == props.root.pinId) continue;
+
+          connectTo({
+            root: props.root,
+            from: {
+              id: cable.id,
+              type: "cable",
+            },
+            to: {
+              id: pin.id,
+              type: "pin",
+              componentId: component.id,
+            },
+            payload: props.payload,
+          });
+        }
+      }
+
       //loop all connected cables first
       for (let i = 0; i < cable.connectedCableIds.length; i++) {
         const cableId = cable.connectedCableIds[i];
@@ -160,37 +203,11 @@ const connectTo = (props: ConnectToProps) => {
         if (cableId == props.from.id) continue;
 
         connectTo({
-          root: false,
+          root: props.root,
           from: props.to,
           to: {
             id: cableId,
             type: "cable",
-          },
-          payload: props.payload,
-        });
-      }
-
-      //check if the current cable has connected Pin
-      //if connecedPin is not null then run the component logic from connectedPin
-      if (props.from.type != "pin" && cable.connectedPin) {
-        const connectedPin = cable.connectedPin!;
-
-        const componentIndex = components.findIndex((c) => c.id == connectedPin.componentId);
-        const component = components[componentIndex];
-
-        const pinIndex = component.pins.findIndex((p) => p.id == connectedPin.id);
-        const pin = component.pins[pinIndex];
-
-        connectTo({
-          root: false,
-          from: {
-            id: cable.id,
-            type: "cable",
-          },
-          to: {
-            id: pin.id,
-            type: "pin",
-            componentId: component.id,
           },
           payload: props.payload,
         });

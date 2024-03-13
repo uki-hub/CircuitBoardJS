@@ -21,7 +21,7 @@ const Cables = () => {
   return (
     <>
       {reversedCables.map((c, i) => (
-        <Cable key={`cable-${i}`} id={c.id} points={[c.from!.x, c.from!.y, c.to!.x, c.to!.y]} />
+        <Cable key={`cable-${i}`} data={c} points={[c.from!.x, c.from!.y, c.to!.x, c.to!.y]} />
       ))}
     </>
   );
