@@ -4,6 +4,7 @@ import SimpleBox, { SimpleBoxPrompt, SimpleBoxState } from "../Collections/Simpl
 import ComponentModel from "../../../models/ComponentModel";
 import { useEffect } from "react";
 import Power, { PowerPrompt, PowerState } from "../Collections/Power";
+import Switch, { SwitchPrompt, SwitchState } from "../Collections/Switch";
 
 const Components = () => {
   const { components } = useCircuitBoard(
@@ -30,6 +31,10 @@ const Components = () => {
 
             return <Power key={`component${i}`} {...powerProps} />;
 
+          case "Switch":
+            const swtichProps = c as unknown as ComponentModel<SwitchState, SwitchPrompt>;
+
+            return <Switch key={`component${i}`} {...swtichProps} />;
           default:
             break;
         }

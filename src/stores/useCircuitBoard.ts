@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import ComponentModel from "../models/ComponentModel";
-import ComponentEventType from "../types/ComponentEventType";
 import ConnectedSourceModel from "../models/ConnectedSourceModel";
 import BoardInfoModel from "../models/BoardInfoModel";
 import { parseDragPayload } from "../lib/Common";
@@ -11,6 +10,7 @@ import CircuitBoardEngine from "../lib/CircuitBoardEngine";
 import CircuitBoardState from "./useCircuitBoardState";
 import Konva from "konva";
 import ConnectedPinModel from "../models/ConnectedPinModel";
+import { ComponentEventType } from "../models/_Types";
 
 const _defaultBoard: BoardInfoModel = {
   width: 800,

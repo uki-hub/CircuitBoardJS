@@ -1,6 +1,6 @@
 type ComponentType = "board" | "cable" | "component" | "pin" | "frame";
 
-type CollectionType = "SimpleBox" | "Power";
+type CollectionType = "SimpleBox" | "Power" | "Switch";
 
 type DragSourceType = "collection";
 
@@ -8,5 +8,6 @@ type CableConnectedByType = "from" | "to";
 
 type PinType = "in" | "out";
 
-export type { ComponentType, CollectionType, DragSourceType, CableConnectedByType, PinType };
+type ComponentEventType = "click" | "mouseDown" | "mouseUp";
 
+export type { ComponentType, CollectionType, DragSourceType, CableConnectedByType, PinType, ComponentEventType };

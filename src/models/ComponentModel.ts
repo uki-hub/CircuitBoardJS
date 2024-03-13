@@ -1,11 +1,10 @@
-import ComponentEventType from "../types/ComponentEventType";
 import BaseComponentPromptModel from "./BaseComponentPromptModel";
 import BaseComponentStateModel from "./BaseComponentStateModel";
 import ComponentLogicResultModel from "./ComponentLogicResultModel";
 import ElectricalStatusModel from "./ElectricalStatusModel";
 import PinConnectorModel from "./PinConnectorModel";
 import PositionModel from "./PositionModel";
-import { CollectionType } from "./_Types";
+import { CollectionType, ComponentEventType } from "./_Types";
 
 export default interface ComponentModel<S extends BaseComponentStateModel = never, P extends BaseComponentPromptModel = never> {
   id: string;
@@ -21,7 +20,7 @@ export default interface ComponentModel<S extends BaseComponentStateModel = neve
   // declare this function logic in their collection component eg. (Power.tsx)
   logic: (state: S, pins: PinConnectorModel[]) => ComponentLogicResultModel<S>;
 
-  events: Record<ComponentEventType, (state: S) => S>;
+  events?: Partial<Record<ComponentEventType, (state: S) => S>>;
   prompts: (state: S) => P;
   state: S;
   

@@ -22,6 +22,8 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
   children,
   height,
   width,
+  state,
+  prompts,
 }: BaseComponentProps<S, P>) => {
   const { frameComponentId, componentClickHandler, componentDragMoveHandler, componentDragEndHandler } = useCircuitBoard(
     useShallow((state) => ({
@@ -50,7 +52,7 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
     >
       {children}
       <PinConnector.fromArray componentId={id} pins={pins} />
-      <Frame show={showFrame} prompts={{ Hapus: () => alert("Hapus"), Hide: () => alert("Hide") }} componentHeight={height} componentWidth={width} />
+      <Frame show={showFrame} prompts={prompts(state)} componentHeight={height} componentWidth={width} />
     </Group>
   );
 };

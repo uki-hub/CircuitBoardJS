@@ -10,14 +10,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "zustand": "^4.5.0",
+    "@types/uuid": "^9.0.8",
     "immer": "^10.0.3",
     "konva": "^9.3.2",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
     "react-konva": "^18.2.10",
+    "use-image": "^1.1.1",
     "uuid": "^9.0.1",
-    "@types/uuid": "^9.0.8"
+    "zustand": "^4.5.0"
   },
   "devDependencies": {
     "@types/react": "^18.2.15",

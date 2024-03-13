@@ -45,19 +45,7 @@ Power.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<PowerS
     },
     prompts: (state) => ({
       hapus: () => {},
-      alert: () => {},
     }),
-    events: {
-      click: (_) => ({
-        active: true,
-      }),
-      mouseDown: (_) => ({
-        active: true,
-      }),
-      mouseUp: (_) => ({
-        active: true,
-      }),
-    },
     state: {
       active: true,
     },
