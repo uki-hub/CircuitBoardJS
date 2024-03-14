@@ -1,6 +1,5 @@
 import { CircuitRunner } from "../../../../lib/CircuitRunner";
 import useCircuitBoard from "../../../../stores/useCircuitBoard";
-import SimpleBox from "../../../CircuitBoard/Collections/SimpleBox";
 
 const DevPanel = () => {
   const circuitBoard = useCircuitBoard();

@@ -7,14 +7,14 @@ import ComponentModel from "../models/ComponentModel";
 import ConnectedSourceModel from "../models/ConnectedSourceModel";
 import PointerTargetInfoModel from "../models/PointerTargetInfoModel";
 import PositionModel from "../models/PositionModel";
-import ComponentEventType from "../types/ComponentEventType";
+import { ComponentEventType } from "../models/_Types";
+import BaseComponentStateModel from "../models/BaseComponentStateModel";
 
 export interface EngineState {
   engine: CircuitBoardEngine;
 }
 
 export interface BoardState {
-  isRunning: boolean;
   boardInfo: BoardInfoModel;
   resetBoardActivities: () => void;
 }
@@ -64,9 +64,11 @@ export interface ComponentsState {
 
   updateComponentInfo: (componentId: string, data: { displayName?: string; pos?: PositionModel }) => void;
   updateComponentConnectedCables: (componentId: string, updateState?: boolean) => void;
+  updateComponentState: <S extends BaseComponentStateModel = never>(componentId: string, updatedState: S) => void;
 }
 
 export interface RunningState {
+  isRunning: boolean;
   run: () => void;
 }
 

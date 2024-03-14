@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import ComponentModel from "../models/ComponentModel";
-import ComponentEventType from "../types/ComponentEventType";
 import ConnectedSourceModel from "../models/ConnectedSourceModel";
 import BoardInfoModel from "../models/BoardInfoModel";
 import { parseDragPayload } from "../lib/Common";
@@ -11,6 +10,7 @@ import CircuitBoardEngine from "../lib/CircuitBoardEngine";
 import CircuitBoardState from "./useCircuitBoardState";
 import Konva from "konva";
 import ConnectedPinModel from "../models/ConnectedPinModel";
+import { ComponentEventType } from "../models/_Types";
 
 const _defaultBoard: BoardInfoModel = {
   width: 800,
@@ -26,7 +26,6 @@ const useCircuitBoard = create(
     engine: new CircuitBoardEngine(_defaultBoard),
 
     // *** BoardState ***
-    isRunning: false,
     boardInfo: _defaultBoard,
     resetBoardActivities: () => {
       //reset all activities
@@ -324,8 +323,23 @@ const useCircuitBoard = create(
       }
     },
 
+    updateComponentState: (componentId, updatedState) => {
+      const { components } = get();
+
+      const componentIndex = components.findIndex((c) => c.id == componentId);
+
+      set((state) => {
+        state.components[componentIndex].state = updatedState as never;
+      });
+    },
+
     // *** RunningState ***
-    run: () => {},
+    isRunning: false,
+    run: () => {
+      set((state) => {
+        state.isRunning = true;
+      });
+    },
 
     // *** BoardEvent ***
     boardMouseDownHandler: (_) => {

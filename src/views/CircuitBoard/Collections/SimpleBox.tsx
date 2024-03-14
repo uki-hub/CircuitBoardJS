@@ -82,18 +82,7 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
     prompts: (state) => ({
       hapus: () => {},
       alert: () => {},
-    }),
-    events: {
-      click: (_) => ({
-        active: true,
-      }),
-      mouseDown: (_) => ({
-        active: true,
-      }),
-      mouseUp: (_) => ({
-        active: true,
-      }),
-    },
+    }),   
     state: {
       active: false,
     },
