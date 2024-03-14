@@ -10,11 +10,13 @@ import switchOff from "../../../assets/collections/switch_off.png";
 import switchOn from "../../../assets/collections/switch_on.png";
 
 const Switch = (props: ComponentModel<SwitchState, SwitchPrompt>) => {
-  const [off] = useImage(switchOff);
+  const state = props.state;
+
+  const [img] = state.active ? useImage(switchOn) : useImage(switchOff);
 
   return (
     <BaseComponent<SwitchState, SwitchPrompt> {...props} type="Switch" displayName="Switch">
-      <Image image={off} />
+      {<Image image={img} />}
     </BaseComponent>
   );
 };
@@ -62,6 +64,13 @@ Switch.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Switc
     }),
     state: {
       active: true,
+    },
+    runningEvents: {
+      click: (state) => {
+        return {
+          active: !state.active,
+        };
+      },
     },
   };
 

@@ -10,4 +10,6 @@ type PinType = "in" | "out";
 
 type ComponentEventType = "click" | "mouseDown" | "mouseUp";
 
-export type { ComponentType, CollectionType, DragSourceType, CableConnectedByType, PinType, ComponentEventType };
+type ComponentRunningEventType = "click";
+
+export type { ComponentType, CollectionType, DragSourceType, CableConnectedByType, PinType, ComponentEventType, ComponentRunningEventType };

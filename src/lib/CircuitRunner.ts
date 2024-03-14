@@ -23,7 +23,9 @@ interface ConnectToProps {
 }
 
 const CircuitRunner = () => {
-  const { components } = useCircuitBoard.getState();
+  const { components, run } = useCircuitBoard.getState();
+
+  run();
 
   const powers = components.filter((c) => c.type == "Power");
 
