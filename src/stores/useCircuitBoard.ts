@@ -86,9 +86,9 @@ const useCircuitBoard = create(
     cables: [],
 
     onStartCabling: (targetInfo) => {
-      const { engine, gridPointPos, isCabling, showGridPoint } = get();
+      const { engine, gridPointPos, isCabling, showGridPoint, isRunning } = get();
 
-      if (isCabling || !showGridPoint) return;
+      if (isCabling || !showGridPoint || isRunning) return;
 
       if (targetInfo.targetType == "component" || targetInfo.targetType == "frame") return;
 
@@ -108,9 +108,9 @@ const useCircuitBoard = create(
     },
 
     onCabling: () => {
-      const { gridPointPos, isCabling } = get();
+      const { gridPointPos, isCabling, isRunning } = get();
 
-      if (!isCabling) return;
+      if (!isCabling || isRunning) return;
 
       const posEnd = gridPointPos;
 
@@ -120,9 +120,9 @@ const useCircuitBoard = create(
     },
 
     onStopCabling: (targetInfo) => {
-      const { isCabling, cablingSource, cablingFrom, cablingTo, cables, resetBoardActivities, components } = get();
+      const { isCabling, cablingSource, cablingFrom, cablingTo, cables, resetBoardActivities, components, isRunning } = get();
 
-      if (!isCabling) return;
+      if (!isCabling || isRunning) return;
 
       if (targetInfo.targetType == "component" || targetInfo.targetType == "frame") return;
 
@@ -249,7 +249,9 @@ const useCircuitBoard = create(
     components: [],
 
     addComponent: (newComponent: ComponentModel) => {
-      const { resetBoardActivities } = get();
+      const { resetBoardActivities, isRunning } = get();
+
+      if (isRunning) return;
 
       resetBoardActivities();
 
@@ -341,6 +343,12 @@ const useCircuitBoard = create(
       });
     },
 
+    stop: () => {
+      set((state) => {
+        state.isRunning = false;
+      });
+    },
+
     // *** BoardEvent ***
     boardMouseDownHandler: (_) => {
       document.getElementById("circuit_board")?.focus();
@@ -408,7 +416,9 @@ const useCircuitBoard = create(
     rootDropHandler: (e) => {
       e.preventDefault();
 
-      const { engine } = get();
+      const { engine, isRunning } = get();
+
+      if (isRunning) return;
 
       const payloadRaw = e.dataTransfer?.getData("dragData");
 
@@ -429,9 +439,9 @@ const useCircuitBoard = create(
     },
 
     componentClickHandler: (componentId) => {
-      const { frameComponentId, closeFrame, openFrame, isCabling } = get();
+      const { frameComponentId, closeFrame, openFrame, isCabling, isRunning } = get();
 
-      if (isCabling) return;
+      if (isCabling || isRunning) return;
 
       closeFrame();
 
@@ -439,7 +449,9 @@ const useCircuitBoard = create(
     },
 
     componentDragMoveHandler: (componentId) => {
-      const { engine, updateComponentConnectedCables } = get();
+      const { engine, updateComponentConnectedCables, isRunning } = get();
+
+      if (isRunning) return;
 
       const componentPos = engine.getComponentPos(componentId);
       const gridPos = engine.calculateClosetGrid(componentPos);
@@ -449,7 +461,9 @@ const useCircuitBoard = create(
     },
 
     componentDragEndHandler: (componentId) => {
-      const { engine, updateComponentInfo } = get();
+      const { engine, updateComponentInfo, isRunning } = get();
+
+      if (isRunning) return;
 
       const componentPos = engine.getComponentPos(componentId);
       const gridPos = engine.calculateClosetGrid(componentPos);

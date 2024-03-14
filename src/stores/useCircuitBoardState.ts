@@ -70,6 +70,7 @@ export interface ComponentsState {
 export interface RunningState {
   isRunning: boolean;
   run: () => void;
+  stop: () => void;
 }
 
 export interface Events {

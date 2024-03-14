@@ -1,17 +1,13 @@
 import CircuitBoard from "../../CircuitBoard/CircuitBoard";
-import CollectionPanel from "../../CollectionPanel/CollectionPanel";
+import ControlPanel from "../../ControlPanel/ControlPanel";
 import DevPanel from "./components/DevPanel";
-import DevStatus from "./components/DevStatus";
 
 const DevPage = () => {
   return (
     <div className="flex w-full h-screen">
-      <div className="h-full flex flex-col">
-        <div className="flex flex-row">
-          <CollectionPanel />
-          <CircuitBoard />
-        </div>
-        <DevStatus />
+      <div className="h-full flex flex-row">
+        <ControlPanel />
+        <CircuitBoard />
       </div>
       <DevPanel />
     </div>
