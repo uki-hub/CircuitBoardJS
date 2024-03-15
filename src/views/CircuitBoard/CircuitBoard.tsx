@@ -11,6 +11,7 @@ import PositionModel from "../../models/PositionModel";
 import ComponentModel from "../../models/ComponentModel";
 import Power from "./Collections/Power";
 import Switch from "./Collections/Switch";
+import InfoLayer from "./Layers/InfoLayer";
 
 const CircuitBoard = () => {
   const { engine, boardInfo, rootDropHandler, rootDragOverHandler } = useCircuitBoard.getState();
@@ -32,6 +33,7 @@ const CircuitBoard = () => {
       <GridLayer />
       <GridPointLayer />
       <ComponentLayer />
+      {/* <InfoLayer /> */}
     </Stage>
   );
 };

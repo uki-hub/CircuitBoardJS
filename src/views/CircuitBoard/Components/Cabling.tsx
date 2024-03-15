@@ -1,10 +1,9 @@
 import { useShallow } from "zustand/react/shallow";
 import useCircuitBoard from "../../../stores/useCircuitBoard";
-import Cable from "./Cable";
 import { Line } from "react-konva";
 
 const Cabling = () => {
-  const { boardInfo, cablingSource, getCablingPos, isCabling } = useCircuitBoard(
+  const { boardInfo, getCablingPos, isCabling } = useCircuitBoard(
     useShallow((state) => ({
       boardInfo: state.boardInfo,
 
