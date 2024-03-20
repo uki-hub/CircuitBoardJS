@@ -7,7 +7,7 @@ import ComponentModel from "../models/ComponentModel";
 import ConnectedSourceModel from "../models/ConnectedSourceModel";
 import PointerTargetInfoModel from "../models/PointerTargetInfoModel";
 import PositionModel from "../models/PositionModel";
-import { ComponentEventType } from "../models/_Types";
+import { ComponentEventType, RotateByType } from "../models/_Types";
 import BaseComponentStateModel from "../models/BaseComponentStateModel";
 
 export interface EngineState {
@@ -65,6 +65,7 @@ export interface ComponentsState {
   updateComponentInfo: (componentId: string, data: { displayName?: string; pos?: PositionModel }) => void;
   updateComponentConnectedCables: (componentId: string, updateState?: boolean) => void;
   updateComponentState: <S extends BaseComponentStateModel = never>(componentId: string, updatedState: S) => void;
+  rotateComponent: (componentId: string, rotateBy: RotateByType) => void;
 }
 
 export interface RunningState {

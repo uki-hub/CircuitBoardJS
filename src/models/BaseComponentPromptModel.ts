@@ -1,3 +1,4 @@
 export default interface BaseComponentPromptModel {
-  hapus: () => void;
+  remove: () => void;
+  rotate: () => void;
 }

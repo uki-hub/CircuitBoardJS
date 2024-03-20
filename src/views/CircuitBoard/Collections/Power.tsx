@@ -16,8 +16,10 @@ const Power = (props: ComponentModel<PowerState, PowerPrompt>) => {
 
 Power.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<PowerState, PowerPrompt> => {
   //generate all the id including the pins and push the generated info to state, and assign generated info to the main component(Power)
-  const engine = useCircuitBoard.getState().engine;
+  const { engine, rotateComponent } = useCircuitBoard.getState();
   const collection = useCollection.getState().collections.Power;
+
+  
 
   const component: ComponentModel<PowerState, PowerPrompt> = {
     type: collection.type,
@@ -26,6 +28,7 @@ Power.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<PowerS
     height: 40,
     id: engine.generateID("component"),
     pos: initialPos,
+    rotation: 0,
     pins: [
       {
         id: engine.generateID("pin"),
@@ -43,8 +46,8 @@ Power.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<PowerS
         state: state,
       };
     },
-    prompts: (state) => ({
-      hapus: () => {},
+    prompts: (componentId) => ({
+      ...BaseComponent.CreateBasePrompt(componentId),
     }),
     state: {
       active: true,

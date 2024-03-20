@@ -11,6 +11,7 @@ import CircuitBoardState from "./useCircuitBoardState";
 import Konva from "konva";
 import ConnectedPinModel from "../models/ConnectedPinModel";
 import { ComponentEventType } from "../models/_Types";
+import { CircuitRunner } from "../lib/CircuitRunner";
 
 const _defaultBoard: BoardInfoModel = {
   width: 800,
@@ -335,12 +336,32 @@ const useCircuitBoard = create(
       });
     },
 
+    rotateComponent: (componentId, rotateBy) => {
+      const { engine, components } = get();
+
+      const componentIndex = components.findIndex((c) => c.id == componentId);
+
+      const rotateResult = engine.rotateComponent(componentIndex, rotateBy);
+
+      console.log(rotateResult);
+
+      set((state) => {
+        state.components[componentIndex].pos = {
+          x: rotateResult.x,
+          y: rotateResult.y,
+        };
+
+        state.components[componentIndex].rotation = rotateResult.rotation;
+      });
+    },
+
     // *** RunningState ***
     isRunning: false,
     run: () => {
-      set((state) => {
-        state.isRunning = true;
-      });
+      // set((state) => {
+      //   state.isRunning = true;
+      // });
+      CircuitRunner();
     },
 
     stop: () => {

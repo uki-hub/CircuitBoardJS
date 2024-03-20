@@ -1,4 +1,3 @@
-import { CircuitRunner } from "../../../../lib/CircuitRunner";
 import useCircuitBoard from "../../../../stores/useCircuitBoard";
 import DevStatus from "./DevStatus";
 

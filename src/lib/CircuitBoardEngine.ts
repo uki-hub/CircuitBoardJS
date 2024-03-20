@@ -3,8 +3,9 @@ import { v4 as uuidv4 } from "uuid";
 import PointerTargetInfoModel from "../models/PointerTargetInfoModel";
 import PositionModel from "../models/PositionModel";
 import useCircuitBoard from "../stores/useCircuitBoard";
-import { ComponentType } from "../models/_Types";
+import { ComponentType, RotateByType } from "../models/_Types";
 import Konva from "konva";
+import RotationModel from "../models/RotationModel";
 
 class CircuitBoardEngine {
   // PRIVATE PROPERTY
@@ -30,7 +31,7 @@ class CircuitBoardEngine {
     let targetType: ComponentType = target?.getAttrs()["componentType"] as ComponentType;
     let componentId: string | undefined = undefined;
 
-    if (targetType == "pin") componentId = target?.parent?.attrs["id"];
+    if (targetType == "pin") componentId = target?.parent?.parent?.attrs["id"];
 
     //find by -1y pos
     if (targetType == null) {
@@ -79,9 +80,7 @@ class CircuitBoardEngine {
   };
 
   // PUBLIC METHOD
-  run() {
-    
-  }
+  run() {}
 
   setStage = (stage: Konva.Stage) => (this.#_stage = stage);
 
@@ -125,6 +124,33 @@ class CircuitBoardEngine {
     const component = this.getComponent(id);
 
     return component!.getAbsolutePosition();
+  };
+
+  rotateComponent = (componentIndex: number, rotateBy: RotateByType): RotationModel => {
+    const { components } = useCircuitBoard.getState();
+
+    const component = components[componentIndex];
+
+    let rotation = component.rotation >= 360 ? 0 : component.rotation;
+
+    const degToRad = (angle: number) => (angle / 180) * Math.PI;
+
+    const centerRad = degToRad(rotation || 0);
+
+    const centerPos: PositionModel = {
+      x: component.pos.x + (component.width / 2) * Math.cos(centerRad) + (component.height / 2) * Math.sin(-centerRad),
+      y: component.pos.y + (component.height / 2) * Math.cos(centerRad) + (component.width / 2) * Math.sin(centerRad),
+    };
+
+    const angleRad = degToRad(rotateBy);
+    const x = Math.round(centerPos.x + (component.pos.x - centerPos.x) * Math.cos(angleRad) - (component.pos.y - centerPos.y) * Math.sin(angleRad));
+    const y = Math.round(centerPos.y + (component.pos.x - centerPos.x) * Math.sin(angleRad) + (component.pos.y - centerPos.y) * Math.cos(angleRad));
+
+    return {
+      x,
+      y,
+      rotation: (rotation + rotateBy) as RotateByType,
+    };
   };
 }
 

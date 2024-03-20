@@ -18,6 +18,7 @@ interface BaseComponentCreateProps {
 const BaseComponent = <S extends BaseComponentStateModel = never, P extends BaseComponentPromptModel = never>({
   id,
   pos,
+  rotation,
   pins,
   children,
   height,
@@ -35,18 +36,15 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
         componentDragMoveHandler: state.componentDragMoveHandler,
         componentDragEndHandler: state.componentDragEndHandler,
         updateComponentState: state.updateComponentState,
+        rotateComponent: state.rotateComponent,
       }))
     );
 
   const showFrame = id == frameComponentId;
 
-  const dragMoveHandler = () => {
-    componentDragMoveHandler(id);
-  };
+  const dragMoveHandler = () => componentDragMoveHandler(id);
 
-  const dragEndHandler = () => {
-    componentDragEndHandler(id);
-  };
+  const dragEndHandler = () => componentDragEndHandler(id);
 
   const clickHandler = () => {
     if (isRunning && runningEvents && runningEvents.click) {
@@ -56,9 +54,7 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
     }
   };
 
-  useEffect(() => {
-    console.log(`${id} rendering...`);
-  }, [id == frameComponentId]);
+  useEffect(() => console.log(`${id} rendering...`), [id == frameComponentId]);
 
   return (
     <Group
@@ -70,11 +66,22 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
       onDragEnd={dragEndHandler}
       onClick={clickHandler}
     >
-      {children}
-      <PinConnector.fromArray componentId={id} pins={pins} />
-      <Frame show={showFrame} prompts={prompts(state)} componentHeight={height} componentWidth={width} />
+      <Group rotation={rotation}>
+        {children}
+        <PinConnector.fromArray componentId={id} pins={pins} />
+      </Group>
+      <Frame show={showFrame} prompts={prompts(id)} componentHeight={height} componentWidth={width} componentRotation={rotation} />
     </Group>
   );
+};
+
+BaseComponent.CreateBasePrompt = (componentId: string): BaseComponentPromptModel => {
+  const { removeComponent, rotateComponent } = useCircuitBoard.getState();
+
+  return {
+    remove: () => {},
+    rotate: () => rotateComponent(componentId, 90),
+  };
 };
 
 export type { BaseComponentCreateProps };

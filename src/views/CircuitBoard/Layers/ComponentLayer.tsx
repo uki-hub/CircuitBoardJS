@@ -36,6 +36,8 @@ const ComponentLayer = () => {
 
       {/* Collections */}
       <Components />
+
+      {/* Frame */}
     </Layer>
   );
 };

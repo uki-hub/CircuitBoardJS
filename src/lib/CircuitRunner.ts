@@ -1,7 +1,6 @@
 import ElectricalPayloadModel from "../models/ElectricalStatusModel";
 import { ComponentType } from "../models/_Types";
 import useCircuitBoard from "../stores/useCircuitBoard";
-import ComponentModel from "../models/ComponentModel";
 import BaseComponentStateModel from "../models/BaseComponentStateModel";
 
 interface ConnectToProps {
@@ -23,9 +22,7 @@ interface ConnectToProps {
 }
 
 const CircuitRunner = () => {
-  const { components, run } = useCircuitBoard.getState();
-
-  run();
+  const { components } = useCircuitBoard.getState();
 
   const powers = components.filter((c) => c.type == "Power");
 

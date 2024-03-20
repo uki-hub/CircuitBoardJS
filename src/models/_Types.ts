@@ -12,4 +12,6 @@ type ComponentEventType = "click" | "mouseDown" | "mouseUp";
 
 type ComponentRunningEventType = "click";
 
-export type { ComponentType, CollectionType, DragSourceType, CableConnectedByType, PinType, ComponentEventType, ComponentRunningEventType };
+type RotateByType = 0 | 90 | 180 | 270 | 360;
+
+export type { ComponentType, CollectionType, DragSourceType, CableConnectedByType, PinType, ComponentEventType, ComponentRunningEventType, RotateByType };
