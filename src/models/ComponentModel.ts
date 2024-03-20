@@ -4,7 +4,7 @@ import ComponentLogicResultModel from "./ComponentLogicResultModel";
 import ElectricalStatusModel from "./ElectricalStatusModel";
 import PinConnectorModel from "./PinConnectorModel";
 import PositionModel from "./PositionModel";
-import { CollectionType, ComponentEventType, ComponentRunningEventType } from "./_Types";
+import { CollectionType, ComponentEventType, ComponentRunningEventType, RotateByType } from "./_Types";
 
 export default interface ComponentModel<S extends BaseComponentStateModel = never, P extends BaseComponentPromptModel = never> {
   id: string;
@@ -13,6 +13,7 @@ export default interface ComponentModel<S extends BaseComponentStateModel = neve
   width: number;
   height: number;
   pos: PositionModel;
+  rotation: RotateByType;
   pins: PinConnectorModel[];
 
   // this function return the result of the state and pins,
@@ -21,7 +22,7 @@ export default interface ComponentModel<S extends BaseComponentStateModel = neve
   logic: (state: S, pins: PinConnectorModel[]) => ComponentLogicResultModel<S>;
 
   events?: Partial<Record<ComponentEventType, (state: S) => void>>;
-  prompts: (state: S) => P;
+  prompts: (componentId: string) => P;
   state: S;
 
   running?: {

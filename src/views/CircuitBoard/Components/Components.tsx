@@ -20,21 +20,23 @@ const Components = () => {
   return (
     <>
       {components.map((c, i) => {
+        const key = `component${i}`;
+
         switch (c.type) {
           case "SimpleBox":
             const simpleBoxProps = c as unknown as ComponentModel<SimpleBoxState, SimpleBoxPrompt>;
-
-            return <SimpleBox key={`component${i}`} {...simpleBoxProps} />;
+          
+            return <SimpleBox key={key} {...simpleBoxProps} />;
 
           case "Power":
             const powerProps = c as unknown as ComponentModel<PowerState, PowerPrompt>;
 
-            return <Power key={`component${i}`} {...powerProps} />;
+            return <Power key={key} {...powerProps} />;
 
           case "Switch":
             const swtichProps = c as unknown as ComponentModel<SwitchState, SwitchPrompt>;
 
-            return <Switch key={`component${i}`} {...swtichProps} />;
+            return <Switch key={key} {...swtichProps} />;
           default:
             break;
         }

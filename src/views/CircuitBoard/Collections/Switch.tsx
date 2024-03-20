@@ -1,22 +1,17 @@
-import { Image, Rect } from "react-konva";
+import { Image, Line, Rect } from "react-konva";
 import BaseComponentPromptModel from "../../../models/BaseComponentPromptModel";
 import BaseComponentStateModel from "../../../models/BaseComponentStateModel";
 import BaseComponent, { BaseComponentCreateProps } from "../Components/BaseComponent";
 import ComponentModel from "../../../models/ComponentModel";
 import useCollection from "../../../stores/useCollection";
 import useCircuitBoard from "../../../stores/useCircuitBoard";
-import useImage from "use-image";
-import switchOff from "../../../assets/collections/switch_off.png";
-import switchOn from "../../../assets/collections/switch_on.png";
 
 const Switch = (props: ComponentModel<SwitchState, SwitchPrompt>) => {
-  const state = props.state;
-
-  const [img] = state.active ? useImage(switchOn) : useImage(switchOff);
-
+  const { state } = props;
   return (
     <BaseComponent<SwitchState, SwitchPrompt> {...props} type="Switch" displayName="Switch">
-      {<Image image={img} />}
+      <Rect width={40} height={20} />
+      <Line points={[0, 20, 40, state.active ? 20 : 0]} stroke="black" strokeWidth={2} />
     </BaseComponent>
   );
 };
@@ -33,6 +28,7 @@ Switch.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Switc
     height: 20,
     id: engine.generateID("component"),
     pos: initialPos,
+    rotation: 0,
     pins: [
       {
         id: engine.generateID("pin"),
@@ -59,11 +55,11 @@ Switch.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Switc
         state: state,
       };
     },
-    prompts: (state) => ({
-      hapus: () => {},
+    prompts: (componentId) => ({
+      ...BaseComponent.CreateBasePrompt(componentId),
     }),
     state: {
-      active: true,
+      active: false,
     },
     runningEvents: {
       click: (state) => {

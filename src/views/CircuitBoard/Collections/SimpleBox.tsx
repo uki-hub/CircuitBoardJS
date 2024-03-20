@@ -26,6 +26,7 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
     height: 40,
     id: engine.generateID("component"),
     pos: initialPos,
+    rotation: 0,
     pins: [
       {
         id: engine.generateID("pin"),
@@ -79,10 +80,9 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
         pins: [],
       };
     },
-    prompts: (state) => ({
-      hapus: () => {},
-      alert: () => {},
-    }),   
+    prompts: (componentId) => ({
+      ...BaseComponent.CreateBasePrompt(componentId),
+    }),
     state: {
       active: false,
     },
@@ -93,9 +93,7 @@ SimpleBox.Create = ({ initialPos }: BaseComponentCreateProps): ComponentModel<Si
 
 interface SimpleBoxState extends BaseComponentStateModel {}
 
-interface SimpleBoxPrompt extends BaseComponentPromptModel {
-  alert: () => void;
-}
+interface SimpleBoxPrompt extends BaseComponentPromptModel {}
 
 export type { SimpleBoxState, SimpleBoxPrompt };
 
