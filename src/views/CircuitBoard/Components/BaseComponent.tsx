@@ -1,5 +1,5 @@
 import { PropsWithChildren, useEffect } from "react";
-import { Group } from "react-konva";
+import { Group, Rect, Text } from "react-konva";
 import ComponentModel from "../../../models/ComponentModel";
 import BaseComponentStateModel from "../../../models/BaseComponentStateModel";
 import BaseComponentPromptModel from "../../../models/BaseComponentPromptModel";
@@ -8,6 +8,7 @@ import PinConnector from "./PinConnector";
 import Frame from "./Frame";
 import useCircuitBoard from "../../../stores/useCircuitBoard";
 import { useShallow } from "zustand/react/shallow";
+import Prompts from "./Prompts";
 
 interface BaseComponentProps<S extends BaseComponentStateModel, P extends BaseComponentPromptModel> extends PropsWithChildren, ComponentModel<S, P> {}
 
@@ -69,8 +70,9 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
       <Group rotation={rotation}>
         {children}
         <PinConnector.fromArray componentId={id} pins={pins} />
+        <Frame show={showFrame} prompts={prompts(id)} componentHeight={height} componentWidth={width} componentRotation={rotation} />
       </Group>
-      <Frame show={showFrame} prompts={prompts(id)} componentHeight={height} componentWidth={width} componentRotation={rotation} />
+      <Prompts show={showFrame} prompts={prompts(id)} componentHeight={height} componentWidth={width} componentRotation={rotation} />
     </Group>
   );
 };
