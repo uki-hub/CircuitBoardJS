@@ -460,11 +460,9 @@ const useCircuitBoard = create(
     },
 
     componentClickHandler: (componentId) => {
-      const { frameComponentId, closeFrame, openFrame, isCabling, isRunning } = get();
+      const { frameComponentId, openFrame, isCabling, isRunning } = get();
 
       if (isCabling || isRunning) return;
-
-      closeFrame();
 
       if (frameComponentId != componentId) openFrame(componentId);
     },

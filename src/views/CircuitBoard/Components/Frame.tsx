@@ -13,7 +13,7 @@ interface FrameProps extends React.PropsWithChildren {
 const Frame = ({ show, componentHeight, componentWidth, componentRotation, prompts }: FrameProps) => {
   if (!show) return <></>;
 
-  const { boardInfo } = useCircuitBoard();
+  const { boardInfo, closeFrame } = useCircuitBoard.getState();
 
   const promptKeys = Object.keys(prompts);
 
@@ -51,7 +51,7 @@ const Frame = ({ show, componentHeight, componentWidth, componentRotation, promp
 
   return (
     <>
-      <Rect componentType="frame" x={xFrame} y={yFrame} width={w} height={h} stroke="blue" strokeWidth={0.5} />
+      <Rect componentType="frame" x={xFrame} y={yFrame} width={w} height={h} stroke="blue" strokeWidth={0.5} onClick={closeFrame} />
       {promptKeys.map((k, i) => (
         <Text key={i} x={xFrame} y={calculateActionYpos(i)} text={k} onClick={prompts[k]} />
       ))}
