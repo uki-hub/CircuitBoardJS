@@ -337,7 +337,7 @@ const useCircuitBoard = create(
     },
 
     rotateComponent: (componentId, rotateBy) => {
-      const { engine, components } = get();
+      const { engine, components, updateComponentConnectedCables } = get();
 
       const componentIndex = components.findIndex((c) => c.id == componentId);
 
@@ -353,6 +353,8 @@ const useCircuitBoard = create(
 
         state.components[componentIndex].rotation = rotateResult.rotation;
       });
+
+      updateComponentConnectedCables(componentId);
     },
 
     // *** RunningState ***
