@@ -130,6 +130,8 @@ const useCircuitBoard = create(
       if (cablingFrom?.x == cablingTo?.x && cablingFrom?.y == cablingTo?.y) return;
 
       set((state) => {
+        state.isCabling = false;
+
         const connectedCables: string[] = [];
 
         const connectedPins: ConnectedPinModel[] = [];
