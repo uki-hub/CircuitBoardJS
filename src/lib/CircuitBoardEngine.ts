@@ -99,7 +99,7 @@ class CircuitBoardEngine {
   };
 
   getPointerTargetInfo = (): PointerTargetInfoModel => {
-    const { gridPointPos } = useCircuitBoard.getState();
+    const { gridPointPos, pointerPos } = useCircuitBoard.getState();
 
     let targetInfo: PointerTargetInfoModel;
 
