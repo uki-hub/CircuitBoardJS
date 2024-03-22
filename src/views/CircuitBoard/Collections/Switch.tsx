@@ -10,7 +10,7 @@ const Switch = (props: ComponentModel<SwitchState, SwitchPrompt>) => {
   const { state } = props;
   return (
     <BaseComponent<SwitchState, SwitchPrompt> {...props} type="Switch" displayName="Switch">
-      <Rect width={40} height={20} />
+      <Rect id={props.id} componentType="component" width={40} height={20} />
       <Line points={[0, 20, 40, state.active ? 20 : 0]} stroke="black" strokeWidth={2} />
     </BaseComponent>
   );

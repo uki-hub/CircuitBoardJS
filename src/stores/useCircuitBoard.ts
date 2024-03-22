@@ -362,9 +362,9 @@ const useCircuitBoard = create(
     // *** RunningState ***
     isRunning: false,
     run: () => {
-      // set((state) => {
-      //   state.isRunning = true;
-      // });
+      set((state) => {
+        state.isRunning = true;
+      });
       CircuitRunner();
     },
 
