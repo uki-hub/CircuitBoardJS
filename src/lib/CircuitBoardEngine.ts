@@ -6,7 +6,7 @@ import useCircuitBoard from "../stores/useCircuitBoard";
 import { ComponentType, RotateByType } from "../models/_Types";
 import Konva from "konva";
 import RotationModel from "../models/RotationModel";
-
+  
 class CircuitBoardEngine {
   // PRIVATE PROPERTY
   #_stage!: Konva.Stage;
