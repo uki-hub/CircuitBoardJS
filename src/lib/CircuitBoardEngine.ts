@@ -84,6 +84,8 @@ class CircuitBoardEngine {
 
   setStage = (stage: Konva.Stage) => (this.#_stage = stage);
 
+  //make a function to listen state.mode changes
+
   generateID = (type: ComponentType): string => `${type}.${uuidv4().split("-")[0]}`;
 
   calculateClosetGrid = (pos: PositionModel): PositionModel => {

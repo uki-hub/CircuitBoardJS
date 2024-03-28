@@ -28,7 +28,7 @@ const CircuitBoard = () => {
   }, []);
 
   return (
-    <Stage id="circuit_board" ref={stageRef} width={boardInfo.width} height={boardInfo.height}>
+    <Stage className="cursor-editing" id="circuit_board" ref={stageRef} width={boardInfo.width} height={boardInfo.height}>
       <GridLayer />
       <GridPointLayer />
       <ComponentLayer />

@@ -12,6 +12,7 @@ import Konva from "konva";
 import ConnectedPinModel from "../models/ConnectedPinModel";
 import { ComponentEventType } from "../models/_Types";
 import { CircuitRunner } from "../lib/CircuitRunner";
+import { GetterState } from "./useCircuitBoardState";
 
 const _defaultBoard: BoardInfoModel = {
   width: 800,
@@ -23,10 +24,107 @@ const _defaultBoard: BoardInfoModel = {
 // properties start with (get, set, add, remove, on, open, close) is a function
 const useCircuitBoard = create(
   immer<CircuitBoardState>((set, get) => ({
+    // *** GetterState ***
+    getComponentIndex: (componentId) => {
+      const { components } = get();
+
+      try {
+        const index = components.findIndex((c) => c.id == componentId);
+
+        if (index == -1) throw new Error();
+
+        return index;
+      } catch {
+        const error = `getComponentIndex not found (${componentId})`;
+
+        console.error(error);
+
+        throw new Error(error);
+      }
+    },
+    getPinIndex: (pinId, { componentId, componentIndex }) => {
+      const { components, getComponentIndex } = get();
+
+      try {
+        if (componentId == undefined && componentIndex == undefined) throw new Error("1");
+
+        let cIndex = componentIndex ?? getComponentIndex(componentId!);
+
+        const pinIndex = components[cIndex].pins.findIndex((p) => p.id == pinId);
+
+        if (pinIndex == -1) throw new Error();
+
+        return pinIndex;
+      } catch (e) {
+        if (e == "1") console.error(`getPinIndex(${pinId}, {${componentId}, ${componentIndex}}) Check parameters`);
+
+        const error = `getPinIndex not found getPinIndex(${pinId}, {${componentId}, ${componentIndex}})`;
+
+        console.error(error);
+
+        throw new Error(error);
+      }
+    },
+    getCableIndex: (cableId) => {
+      const { cables } = get();
+
+      try {
+        const index = cables.findIndex((c) => c.id == cableId);
+
+        if (index == -1) throw new Error();
+
+        return index;
+      } catch {
+        const error = `getCableIndex not found (${cableId})`;
+
+        console.error(error);
+        console.log(cables);
+
+        throw new Error(error);
+      }
+    },
+    getComponent: (componentId) => {
+      const { components, getComponentIndex } = get();
+
+      try {
+        const component = components[getComponentIndex(componentId)];
+
+        if (!component) throw new Error();
+
+        return component;
+      } catch {
+        const error = `getComponent not found (${componentId})`;
+
+        console.error(error);
+        console.log(components);
+
+        throw new Error(error);
+      }
+    },
+    getComponentByIndex: (componentIndex) => {
+      const { components } = get();
+
+      try {
+        const component = components[componentIndex];
+
+        if (!component) throw new Error();
+
+        return component;
+      } catch {
+        const error = `getComponentByIndex not found (${componentIndex})`;
+
+        console.error(error);
+        console.log(components);
+
+        throw new Error(error);
+      }
+    },
+
     // *** EngineState ***
     engine: new CircuitBoardEngine(_defaultBoard),
 
     // *** BoardState ***
+    mode: "editing",
     boardInfo: _defaultBoard,
     resetBoardActivities: () => {
       //reset all activities
@@ -39,6 +137,40 @@ const useCircuitBoard = create(
         state.cablingFrom = undefined;
         state.cablingTo = undefined;
       });
+    },
+
+    editMode: () => {
+      set((state) => {
+        state.mode = "editing";
+      });
+    },
+
+    removeMode: () => {
+      const { engine } = get();
+
+      set((state) => {
+        state.mode = "removing";
+      });
+
+      engine.getStage().container().className = "cursor-removing";
+    },
+    stopRemoveMode: () => {
+      const { editMode } = get();
+
+      editMode();
+    },
+
+    runMode: () => {
+      set((state) => {
+        state.mode = "running";
+      });
+
+      CircuitRunner();
+    },
+    stopRunMode: () => {
+      const { editMode } = get();
+
+      editMode();
     },
 
     // *** PointerState ***
@@ -87,9 +219,9 @@ const useCircuitBoard = create(
     cables: [],
 
     onStartCabling: (targetInfo) => {
-      const { engine, gridPointPos, isCabling, showGridPoint, isRunning } = get();
+      const { engine, gridPointPos, isCabling, showGridPoint, mode } = get();
 
-      if (isCabling || !showGridPoint || isRunning) return;
+      if (isCabling || !showGridPoint || mode == "running") return;
 
       if (targetInfo.targetType == "component" || targetInfo.targetType == "frame") return;
 
@@ -109,9 +241,9 @@ const useCircuitBoard = create(
     },
 
     onCabling: () => {
-      const { gridPointPos, isCabling, isRunning } = get();
+      const { gridPointPos, isCabling, mode } = get();
 
-      if (!isCabling || isRunning) return;
+      if (!isCabling || mode == "running") return;
 
       const posEnd = gridPointPos;
 
@@ -121,9 +253,9 @@ const useCircuitBoard = create(
     },
 
     onStopCabling: (targetInfo) => {
-      const { isCabling, cablingSource, cablingFrom, cablingTo, cables, resetBoardActivities, components, isRunning } = get();
+      const { isCabling, cablingSource, cablingFrom, cablingTo, resetBoardActivities, mode, getCableIndex, getComponentIndex, getPinIndex } = get();
 
-      if (!isCabling || isRunning) return;
+      if (!isCabling || mode == "running") return;
 
       if (targetInfo.targetType == "component" || targetInfo.targetType == "frame") return;
 
@@ -139,7 +271,7 @@ const useCircuitBoard = create(
         // FROM - handle cable source
         switch (cablingSource?.type) {
           case "cable": // connect new cable to cable source
-            const cableSourceIndex = cables.findIndex((c) => c.id == cablingSource.id);
+            const cableSourceIndex = getCableIndex(cablingSource.id);
 
             connectedCables.push(state.cables[cableSourceIndex].id);
 
@@ -148,9 +280,8 @@ const useCircuitBoard = create(
             break;
 
           case "pin":
-            const componentSourceIndex = components.findIndex((c) => c.id == cablingSource.fromComponentId);
-            const componentSource = components[componentSourceIndex];
-            const pinSourceIndex = componentSource.pins.findIndex((p) => p.id == cablingSource.id);
+            const componentSourceIndex = getComponentIndex(cablingSource.fromComponentId!);
+            const pinSourceIndex = getPinIndex(cablingSource.id, { componentIndex: componentSourceIndex });
 
             // add connnected source to pin of component source
             state.components[componentSourceIndex].pins[pinSourceIndex].connectedSources.push({
@@ -168,7 +299,7 @@ const useCircuitBoard = create(
         // TO - handle cable target
         switch (targetInfo.targetType) {
           case "cable": // connect new cable to cable target
-            const cableTargetIndex = cables.findIndex((c) => c.id == targetInfo.id);
+            const cableTargetIndex = getCableIndex(targetInfo.id);
 
             connectedCables.push(state.cables[cableTargetIndex].id);
 
@@ -177,9 +308,8 @@ const useCircuitBoard = create(
             break;
 
           case "pin":
-            const componentTargetIndex = components.findIndex((c) => c.id == targetInfo.componentId);
-            const componentTarget = components[componentTargetIndex];
-            const pinTargetIndex = componentTarget.pins.findIndex((p) => p.id == targetInfo.id);
+            const componentTargetIndex = getComponentIndex(targetInfo.componentId!);
+            const pinTargetIndex = getPinIndex(targetInfo.id, { componentIndex: componentTargetIndex });
 
             // add connect souce to pin of component target
             state.components[componentTargetIndex].pins[pinTargetIndex].connectedSources.push({
@@ -252,9 +382,9 @@ const useCircuitBoard = create(
     components: [],
 
     addComponent: (newComponent: ComponentModel) => {
-      const { resetBoardActivities, isRunning } = get();
+      const { resetBoardActivities, mode } = get();
 
-      if (isRunning) return;
+      if (mode == "running") return;
 
       resetBoardActivities();
 
@@ -263,16 +393,49 @@ const useCircuitBoard = create(
       });
     },
 
-    removeComponent: (componentId: string) => {},
+    removeComponent: (componentId: string) => {
+      const { closeFrame, getComponentIndex, getComponentByIndex, getCableIndex } = get();
+
+      const componentIndex = getComponentIndex(componentId);
+      const component = getComponentByIndex(componentIndex);
+
+      //pinId, cableId[]
+      const connectedCables: Record<string, string[]> = {};
+
+      component.pins.forEach((p) => {
+        p.connectedSources.forEach((cs) => {
+          if (!connectedCables[p.id]) connectedCables[p.id] = [];
+
+          connectedCables[p.id].push(cs.cableId);
+        });
+      });
+
+      set((state) => {
+        const pinIds = Object.keys(connectedCables);
+
+        pinIds.forEach((p) => {
+          connectedCables[p].forEach((c) => {
+            const cableIndex = getCableIndex(c);
+
+            const cpIndex = state.cables[cableIndex].connectedPins!.findIndex((cp) => cp.id == p);
+            state.cables[cableIndex].connectedPins?.splice(cpIndex, 1);
+          });
+        });
+
+        state.components.splice(componentIndex, 1);
+      });
+
+      closeFrame();
+    },
 
     onPinConnected: (componentId: string, source: ConnectedSourceModel) => {},
 
     onComponentEvent: (componentId: string, event: ComponentEventType) => {},
 
     updateComponentInfo: (componentId, data) => {
-      const { components, updateComponentConnectedCables } = get();
+      const { components, updateComponentConnectedCables, getComponentIndex } = get();
 
-      const componentIndex = components.findIndex((c) => c.id == componentId);
+      const componentIndex = getComponentIndex(componentId);
 
       let updatedComponent = components[componentIndex];
 
@@ -290,9 +453,9 @@ const useCircuitBoard = create(
     },
 
     updateComponentConnectedCables: (componentId, updateState = false) => {
-      const { engine, components, cables } = get();
+      const { engine, cables, getComponent, getCableIndex } = get();
 
-      const component = components.find((c) => c.id == componentId)!;
+      const component = getComponent(componentId);
 
       for (let i = 0; i < component.pins.length; i++) {
         const pin = component.pins[i];
@@ -302,7 +465,7 @@ const useCircuitBoard = create(
         for (let j = 0; j < pin.connectedSources.length; j++) {
           const connectedSource = pin.connectedSources[j];
 
-          const cableIndex = cables.findIndex((c) => c.id == connectedSource.cableId);
+          const cableIndex = getCableIndex(connectedSource.cableId);
 
           const pinPos = engine.getPinPos(pin.id);
 
@@ -329,9 +492,9 @@ const useCircuitBoard = create(
     },
 
     updateComponentState: (componentId, updatedState) => {
-      const { components } = get();
+      const { getComponentIndex } = get();
 
-      const componentIndex = components.findIndex((c) => c.id == componentId);
+      const componentIndex = getComponentIndex(componentId);
 
       set((state) => {
         state.components[componentIndex].state = updatedState as never;
@@ -339,9 +502,9 @@ const useCircuitBoard = create(
     },
 
     rotateComponent: (componentId, rotateBy) => {
-      const { engine, components, updateComponentConnectedCables } = get();
+      const { engine, updateComponentConnectedCables, getComponentIndex } = get();
 
-      const componentIndex = components.findIndex((c) => c.id == componentId);
+      const componentIndex = getComponentIndex(componentId);
 
       const rotateResult = engine.rotateComponent(componentIndex, rotateBy);
 
@@ -357,21 +520,6 @@ const useCircuitBoard = create(
       });
 
       updateComponentConnectedCables(componentId);
-    },
-
-    // *** RunningState ***
-    isRunning: false,
-    run: () => {
-      set((state) => {
-        state.isRunning = true;
-      });
-      CircuitRunner();
-    },
-
-    stop: () => {
-      set((state) => {
-        state.isRunning = false;
-      });
     },
 
     // *** BoardEvent ***
@@ -441,9 +589,9 @@ const useCircuitBoard = create(
     rootDropHandler: (e) => {
       e.preventDefault();
 
-      const { engine, isRunning } = get();
+      const { engine, mode } = get();
 
-      if (isRunning) return;
+      if (mode == "running") return;
 
       const payloadRaw = e.dataTransfer?.getData("dragData");
 
@@ -464,17 +612,17 @@ const useCircuitBoard = create(
     },
 
     componentClickHandler: (componentId) => {
-      const { frameComponentId, openFrame, isCabling, isRunning } = get();
+      const { frameComponentId, openFrame, isCabling, mode } = get();
 
-      if (isCabling || isRunning) return;
+      if (isCabling || mode == "running") return;
 
       if (frameComponentId != componentId) openFrame(componentId);
     },
 
     componentDragMoveHandler: (componentId) => {
-      const { engine, updateComponentConnectedCables, isRunning } = get();
+      const { engine, updateComponentConnectedCables, mode } = get();
 
-      if (isRunning) return;
+      if (mode == "running") return;
 
       const componentPos = engine.getComponentPos(componentId);
       const gridPos = engine.calculateClosetGrid(componentPos);
@@ -484,9 +632,9 @@ const useCircuitBoard = create(
     },
 
     componentDragEndHandler: (componentId) => {
-      const { engine, updateComponentInfo, isRunning } = get();
+      const { engine, updateComponentInfo, mode } = get();
 
-      if (isRunning) return;
+      if (mode == "running") return;
 
       const componentPos = engine.getComponentPos(componentId);
       const gridPos = engine.calculateClosetGrid(componentPos);

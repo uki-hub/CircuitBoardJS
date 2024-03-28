@@ -7,16 +7,33 @@ import ComponentModel from "../models/ComponentModel";
 import ConnectedSourceModel from "../models/ConnectedSourceModel";
 import PointerTargetInfoModel from "../models/PointerTargetInfoModel";
 import PositionModel from "../models/PositionModel";
-import { ComponentEventType, RotateByType } from "../models/_Types";
+import { BoardModeType, ComponentEventType, RotateByType } from "../models/_Types";
 import BaseComponentStateModel from "../models/BaseComponentStateModel";
+
+export interface GetterState {
+  getComponentIndex: (componentId: string) => number;
+  getPinIndex: (pinId: string, props: { componentId?: string; componentIndex?: number }) => number;
+  getCableIndex: (cableId: string) => number;
+  getComponent: (componentId: string) => ComponentModel;
+  getComponentByIndex: (componentIndex: number) => ComponentModel;
+}
 
 export interface EngineState {
   engine: CircuitBoardEngine;
 }
 
 export interface BoardState {
+  mode: BoardModeType;
   boardInfo: BoardInfoModel;
   resetBoardActivities: () => void;
+  
+  editMode: () => void;
+
+  runMode: () => void;
+  stopRunMode: () => void;
+
+  removeMode: () => void;
+  stopRemoveMode: () => void;
 }
 
 export interface PointerState {
@@ -68,12 +85,6 @@ export interface ComponentsState {
   rotateComponent: (componentId: string, rotateBy: RotateByType) => void;
 }
 
-export interface RunningState {
-  isRunning: boolean;
-  run: () => void;
-  stop: () => void;
-}
-
 export interface Events {
   rootDragOverHandler: (e: DragEvent) => void;
   rootDropHandler: (e: DragEvent) => void;
@@ -91,13 +102,13 @@ export interface Events {
 }
 
 type CircuitBoardState = EngineState &
+  GetterState &
   BoardState &
   PointerState &
   CabligState &
   GridPointState &
   ComponentFrameState &
   ComponentsState &
-  RunningState &
   Events;
 
 export default CircuitBoardState;

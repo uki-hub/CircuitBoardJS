@@ -1,6 +1,6 @@
-import useCircuitBoard from "../../../stores/useCircuitBoard";
 import CircuitBoard from "../../CircuitBoard/CircuitBoard";
 import ControlPanel from "../../ControlPanel/ControlPanel";
+import DevControl from "./components/DevControl";
 import DevPanel from "./components/DevPanel";
 
 const DevPage = () => {
@@ -11,9 +11,7 @@ const DevPage = () => {
           <ControlPanel />
           <CircuitBoard />
         </div>
-        <div className="flex gap-3 p-4">
-          <button onClick={() => console.log(useCircuitBoard.getState().components)} className="border bg-slate-100 p-2">Log Components</button>
-        </div>
+        <DevControl />
       </div>
 
       <DevPanel />

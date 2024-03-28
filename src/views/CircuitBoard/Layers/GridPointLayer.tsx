@@ -3,16 +3,16 @@ import useCircuitBoard from "../../../stores/useCircuitBoard";
 import { useShallow } from "zustand/react/shallow";
 
 const GridPointLayer = () => {
-  const { boardInfo, gridPointPos, showGridPoint, isRunning } = useCircuitBoard(
+  const { boardInfo, gridPointPos, showGridPoint, mode } = useCircuitBoard(
     useShallow((state) => ({
       boardInfo: state.boardInfo,
       gridPointPos: state.gridPointPos,
       showGridPoint: state.showGridPoint,
-      isRunning: state.isRunning,
+      mode: state.mode,
     }))
   );
 
-  if (!showGridPoint || isRunning) return <></>;
+  if (!showGridPoint || mode == "running") return <></>;
 
   return (
     <Layer>
