@@ -12,7 +12,7 @@ import Konva from "konva";
 import ConnectedPinModel from "../models/ConnectedPinModel";
 import { ComponentEventType } from "../models/_Types";
 import { CircuitRunner } from "../lib/CircuitRunner";
-import { GetterState } from "./useCircuitBoardState";
+import { subscribeWithSelector } from "zustand/middleware";
 
 const _defaultBoard: BoardInfoModel = {
   width: 800,
@@ -23,629 +23,631 @@ const _defaultBoard: BoardInfoModel = {
 
 // properties start with (get, set, add, remove, on, open, close) is a function
 const useCircuitBoard = create(
-  immer<CircuitBoardState>((set, get) => ({
-    // *** GetterState ***
-    getComponentIndex: (componentId) => {
-      const { components } = get();
+  subscribeWithSelector(
+    immer<CircuitBoardState>((set, get) => ({
+      // *** GetterState ***
+      getComponentIndex: (componentId) => {
+        const { components } = get();
 
-      try {
-        const index = components.findIndex((c) => c.id == componentId);
+        try {
+          const index = components.findIndex((c) => c.id == componentId);
 
-        if (index == -1) throw new Error();
+          if (index == -1) throw new Error();
 
-        return index;
-      } catch {
-        const error = `getComponentIndex not found (${componentId})`;
+          return index;
+        } catch {
+          const error = `getComponentIndex not found (${componentId})`;
 
-        console.error(error);
+          console.error(error);
 
-        throw new Error(error);
-      }
-    },
-    getPinIndex: (pinId, { componentId, componentIndex }) => {
-      const { components, getComponentIndex } = get();
-
-      try {
-        if (componentId == undefined && componentIndex == undefined) throw new Error("1");
-
-        let cIndex = componentIndex ?? getComponentIndex(componentId!);
-
-        const pinIndex = components[cIndex].pins.findIndex((p) => p.id == pinId);
-
-        if (pinIndex == -1) throw new Error();
-
-        return pinIndex;
-      } catch (e) {
-        if (e == "1") console.error(`getPinIndex(${pinId}, {${componentId}, ${componentIndex}}) Check parameters`);
-
-        const error = `getPinIndex not found getPinIndex(${pinId}, {${componentId}, ${componentIndex}})`;
-
-        console.error(error);
-
-        throw new Error(error);
-      }
-    },
-    getCableIndex: (cableId) => {
-      const { cables } = get();
-
-      try {
-        const index = cables.findIndex((c) => c.id == cableId);
-
-        if (index == -1) throw new Error();
-
-        return index;
-      } catch {
-        const error = `getCableIndex not found (${cableId})`;
-
-        console.error(error);
-        console.log(cables);
-
-        throw new Error(error);
-      }
-    },
-    getComponent: (componentId) => {
-      const { components, getComponentIndex } = get();
-
-      try {
-        const component = components[getComponentIndex(componentId)];
-
-        if (!component) throw new Error();
-
-        return component;
-      } catch {
-        const error = `getComponent not found (${componentId})`;
-
-        console.error(error);
-        console.log(components);
-
-        throw new Error(error);
-      }
-    },
-    getComponentByIndex: (componentIndex) => {
-      const { components } = get();
-
-      try {
-        const component = components[componentIndex];
-
-        if (!component) throw new Error();
-
-        return component;
-      } catch {
-        const error = `getComponentByIndex not found (${componentIndex})`;
-
-        console.error(error);
-        console.log(components);
-
-        throw new Error(error);
-      }
-    },
-
-    // *** EngineState ***
-    engine: new CircuitBoardEngine(_defaultBoard),
-
-    // *** BoardState ***
-    mode: "editing",
-    boardInfo: _defaultBoard,
-    resetBoardActivities: () => {
-      //reset all activities
-      set((state) => {
-        state.showGridPoint = true;
-        state.isCabling = false;
-        state.isFrameVisible = false;
-        state.cablingSource = undefined;
-        state.frameComponentId = undefined;
-        state.cablingFrom = undefined;
-        state.cablingTo = undefined;
-      });
-    },
-
-    editMode: () => {
-      set((state) => {
-        state.mode = "editing";
-      });
-    },
-
-    removeMode: () => {
-      const { engine } = get();
-
-      set((state) => {
-        state.mode = "removing";
-      });
-
-      engine.getStage().container().className = "cursor-removing";
-    },
-    stopRemoveMode: () => {
-      const { editMode } = get();
-
-      editMode();
-    },
-
-    runMode: () => {
-      set((state) => {
-        state.mode = "running";
-      });
-
-      CircuitRunner();
-    },
-    stopRunMode: () => {
-      const { editMode } = get();
-
-      editMode();
-    },
-
-    // *** PointerState ***
-    pointerPos: {
-      x: 0,
-      y: 0,
-    },
-    __pointerTargetInfo: undefined,
-
-    setPointerPos: (pos) => {
-      const { engine } = get();
-
-      set((state) => {
-        state.pointerPos = pos;
-
-        const posResult = engine.calculateClosetGrid(pos);
-
-        if (state.gridPointPos.x != posResult.x || state.gridPointPos.y != posResult.y) {
-          state.gridPointPos = posResult;
+          throw new Error(error);
         }
-      });
-    },
+      },
+      getPinIndex: (pinId, { componentId, componentIndex }) => {
+        const { components, getComponentIndex } = get();
 
-    __setPointerTargetInfo: () => {
-      const { engine } = get();
+        try {
+          if (componentId == undefined && componentIndex == undefined) throw new Error("1");
 
-      const targetInfo = engine.getPointerTargetInfo();
+          let cIndex = componentIndex ?? getComponentIndex(componentId!);
 
-      set((state) => {
-        state.__pointerTargetInfo = targetInfo;
-      });
-    },
+          const pinIndex = components[cIndex].pins.findIndex((p) => p.id == pinId);
 
-    // *** GridPointState ***
-    showGridPoint: true,
-    gridPointPos: {
-      x: 0,
-      y: 0,
-    },
+          if (pinIndex == -1) throw new Error();
 
-    // *** CabligState ***
-    isCabling: false,
-    cablingSource: undefined,
-    cablingFrom: undefined,
-    cablingTo: undefined,
-    cables: [],
+          return pinIndex;
+        } catch (e) {
+          if (e == "1") console.error(`getPinIndex(${pinId}, {${componentId}, ${componentIndex}}) Check parameters`);
 
-    onStartCabling: (targetInfo) => {
-      const { engine, gridPointPos, isCabling, showGridPoint, mode } = get();
+          const error = `getPinIndex not found getPinIndex(${pinId}, {${componentId}, ${componentIndex}})`;
 
-      if (isCabling || !showGridPoint || mode == "running") return;
+          console.error(error);
 
-      if (targetInfo.targetType == "component" || targetInfo.targetType == "frame") return;
-
-      const posStart = gridPointPos;
-
-      set((state) => {
-        state.isCabling = true;
-        state.cablingFrom = posStart;
-        state.cablingTo = posStart;
-        state.cablingSource = {
-          newCableId: engine.generateID("cable"),
-          type: targetInfo.targetType,
-          id: targetInfo.id,
-          fromComponentId: targetInfo.componentId,
-        };
-      });
-    },
-
-    onCabling: () => {
-      const { gridPointPos, isCabling, mode } = get();
-
-      if (!isCabling || mode == "running") return;
-
-      const posEnd = gridPointPos;
-
-      set((state) => {
-        state.cablingTo = posEnd;
-      });
-    },
-
-    onStopCabling: (targetInfo) => {
-      const { isCabling, cablingSource, cablingFrom, cablingTo, resetBoardActivities, mode, getCableIndex, getComponentIndex, getPinIndex } = get();
-
-      if (!isCabling || mode == "running") return;
-
-      if (targetInfo.targetType == "component" || targetInfo.targetType == "frame") return;
-
-      if (cablingFrom?.x == cablingTo?.x && cablingFrom?.y == cablingTo?.y) return;
-
-      set((state) => {
-        state.isCabling = false;
-
-        const connectedCables: string[] = [];
-
-        const connectedPins: ConnectedPinModel[] = [];
-
-        // FROM - handle cable source
-        switch (cablingSource?.type) {
-          case "cable": // connect new cable to cable source
-            const cableSourceIndex = getCableIndex(cablingSource.id);
-
-            connectedCables.push(state.cables[cableSourceIndex].id);
-
-            // add connected cable to cable source
-            state.cables[cableSourceIndex].connectedCableIds.push(cablingSource!.newCableId);
-            break;
-
-          case "pin":
-            const componentSourceIndex = getComponentIndex(cablingSource.fromComponentId!);
-            const pinSourceIndex = getPinIndex(cablingSource.id, { componentIndex: componentSourceIndex });
-
-            // add connnected source to pin of component source
-            state.components[componentSourceIndex].pins[pinSourceIndex].connectedSources.push({
-              cableId: cablingSource.newCableId,
-              connectedBy: "from",
-            });
-
-            connectedPins.push({
-              id: state.components[componentSourceIndex].pins[pinSourceIndex].id,
-              componentId: state.components[componentSourceIndex].id,
-            });
-            break;
+          throw new Error(error);
         }
+      },
+      getCableIndex: (cableId) => {
+        const { cables } = get();
 
-        // TO - handle cable target
-        switch (targetInfo.targetType) {
-          case "cable": // connect new cable to cable target
-            const cableTargetIndex = getCableIndex(targetInfo.id);
+        try {
+          const index = cables.findIndex((c) => c.id == cableId);
 
-            connectedCables.push(state.cables[cableTargetIndex].id);
+          if (index == -1) throw new Error();
 
-            // add connected cable to cable target
-            state.cables[cableTargetIndex].connectedCableIds.push(cablingSource!.newCableId);
-            break;
+          return index;
+        } catch {
+          const error = `getCableIndex not found (${cableId})`;
 
-          case "pin":
-            const componentTargetIndex = getComponentIndex(targetInfo.componentId!);
-            const pinTargetIndex = getPinIndex(targetInfo.id, { componentIndex: componentTargetIndex });
+          console.error(error);
+          console.log(cables);
 
-            // add connect souce to pin of component target
-            state.components[componentTargetIndex].pins[pinTargetIndex].connectedSources.push({
-              cableId: cablingSource!.newCableId,
-              connectedBy: "to",
-            });
-
-            connectedPins.push({
-              id: state.components[componentTargetIndex].pins[pinTargetIndex].id,
-              componentId: state.components[componentTargetIndex].id,
-            });
-            break;
+          throw new Error(error);
         }
+      },
+      getComponent: (componentId) => {
+        const { components, getComponentIndex } = get();
 
-        //handle if from and to componentType is pin
-        //insert from pin and to pin into connectedPins
-        state.cables.push({
-          id: cablingSource?.newCableId!,
-          from: cablingFrom!,
-          to: cablingTo!,
-          connectedCableIds: connectedCables,
-          connectedPins: connectedPins,
+        try {
+          const component = components[getComponentIndex(componentId)];
+
+          if (!component) throw new Error();
+
+          return component;
+        } catch {
+          const error = `getComponent not found (${componentId})`;
+
+          console.error(error);
+          console.log(components);
+
+          throw new Error(error);
+        }
+      },
+      getComponentByIndex: (componentIndex) => {
+        const { components } = get();
+
+        try {
+          const component = components[componentIndex];
+
+          if (!component) throw new Error();
+
+          return component;
+        } catch {
+          const error = `getComponentByIndex not found (${componentIndex})`;
+
+          console.error(error);
+          console.log(components);
+
+          throw new Error(error);
+        }
+      },
+
+      // *** EngineState ***
+      engine: new CircuitBoardEngine(_defaultBoard),
+
+      // *** BoardState ***
+      mode: "editing",
+      boardInfo: _defaultBoard,
+      resetBoardActivities: () => {
+        //reset all activities
+        set((state) => {
+          state.showGridPoint = true;
+          state.isCabling = false;
+          state.isFrameVisible = false;
+          state.cablingSource = undefined;
+          state.frameComponentId = undefined;
+          state.cablingFrom = undefined;
+          state.cablingTo = undefined;
         });
-      });
+      },
 
-      resetBoardActivities();
-    },
-
-    removeCable: (cableId: string) => {},
-
-    getCablingPos: () => {
-      const { cablingFrom, cablingTo } = get();
-
-      const pos: number[] = [];
-
-      if (!cablingFrom) return pos;
-
-      pos.push(cablingFrom.x, cablingFrom.y);
-
-      if (!cablingTo) return pos;
-
-      pos.push(cablingTo.x, cablingTo.y);
-
-      return pos;
-    },
-
-    // *** ComponentFrameState ***
-    frameComponentId: undefined,
-    isFrameVisible: false,
-
-    openFrame: (componentId: string) => {
-      set((state) => {
-        state.showGridPoint = false;
-
-        state.isFrameVisible = true;
-        state.frameComponentId = componentId;
-      });
-    },
-
-    closeFrame: () => {
-      set((state) => {
-        state.showGridPoint = true;
-
-        state.isFrameVisible = false;
-        state.frameComponentId = undefined;
-      });
-    },
-
-    // *** ComponentsState ***
-    components: [],
-
-    addComponent: (newComponent: ComponentModel) => {
-      const { resetBoardActivities, mode } = get();
-
-      if (mode == "running") return;
-
-      resetBoardActivities();
-
-      set((state) => {
-        state.components.push(newComponent);
-      });
-    },
-
-    removeComponent: (componentId: string) => {
-      const { closeFrame, getComponentIndex, getComponentByIndex, getCableIndex } = get();
-
-      const componentIndex = getComponentIndex(componentId);
-      const component = getComponentByIndex(componentIndex);
-
-      //pinId, cableId[]
-      const connectedCables: Record<string, string[]> = {};
-
-      component.pins.forEach((p) => {
-        p.connectedSources.forEach((cs) => {
-          if (!connectedCables[p.id]) connectedCables[p.id] = [];
-
-          connectedCables[p.id].push(cs.cableId);
+      editMode: () => {
+        set((state) => {
+          state.mode = "editing";
         });
-      });
+      },
 
-      set((state) => {
-        const pinIds = Object.keys(connectedCables);
+      removeMode: () => {
+        set((state) => {
+          state.mode = "removing";
+        });
+      },
+      stopRemoveMode: () => {
+        const { editMode } = get();
 
-        pinIds.forEach((p) => {
-          connectedCables[p].forEach((c) => {
-            const cableIndex = getCableIndex(c);
+        editMode();
+      },
 
-            const cpIndex = state.cables[cableIndex].connectedPins!.findIndex((cp) => cp.id == p);
-            state.cables[cableIndex].connectedPins?.splice(cpIndex, 1);
+      runMode: () => {
+        set((state) => {
+          state.mode = "running";
+        });
+
+        CircuitRunner();
+      },
+      stopRunMode: () => {
+        const { editMode } = get();
+
+        editMode();
+      },
+
+      // *** PointerState ***
+      pointerPos: {
+        x: 0,
+        y: 0,
+      },
+      pointerTargetInfo: undefined,
+
+      setPointerPos: (pos) => {
+        const { engine } = get();
+
+        set((state) => {
+          state.pointerPos = pos;
+
+          const posResult = engine.calculateClosetGrid(pos);
+
+          if (state.gridPointPos.x != posResult.x || state.gridPointPos.y != posResult.y) {
+            state.gridPointPos = posResult;
+          }
+        });
+      },
+
+      setPointerTargetInfo: () => {
+        const { engine, mode } = get();
+
+        const targetInfoByGrid = engine.getPointerTargetInfo({ usePointerPos: mode == "removing" });
+
+        set((state) => {
+          state.pointerTargetInfo = targetInfoByGrid;
+        });
+      },
+
+      // *** GridPointState ***
+      showGridPoint: true,
+      gridPointPos: {
+        x: 0,
+        y: 0,
+      },
+
+      // *** CabligState ***
+      isCabling: false,
+      cablingSource: undefined,
+      cablingFrom: undefined,
+      cablingTo: undefined,
+      cables: [],
+
+      onStartCabling: (targetInfo) => {
+        const { engine, gridPointPos, isCabling, showGridPoint, mode } = get();
+
+        if (isCabling || !showGridPoint || mode == "running" || mode == "removing") return;
+
+        if (targetInfo.targetType == "component" || targetInfo.targetType == "frame") return;
+
+        const posStart = gridPointPos;
+
+        set((state) => {
+          state.isCabling = true;
+          state.cablingFrom = posStart;
+          state.cablingTo = posStart;
+          state.cablingSource = {
+            newCableId: engine.generateID("cable"),
+            type: targetInfo.targetType,
+            id: targetInfo.id,
+            fromComponentId: targetInfo.componentId,
+          };
+        });
+      },
+
+      onCabling: () => {
+        const { gridPointPos, isCabling, mode } = get();
+
+        if (!isCabling || mode == "running" || mode == "removing") return;
+
+        const posEnd = gridPointPos;
+
+        set((state) => {
+          state.cablingTo = posEnd;
+        });
+      },
+
+      onStopCabling: (targetInfo) => {
+        const { isCabling, cablingSource, cablingFrom, cablingTo, resetBoardActivities, mode, getCableIndex, getComponentIndex, getPinIndex } = get();
+
+        if (!isCabling || mode == "running" || mode == "removing") return;
+
+        if (targetInfo.targetType == "component" || targetInfo.targetType == "frame") return;
+
+        if (cablingFrom?.x == cablingTo?.x && cablingFrom?.y == cablingTo?.y) return;
+
+        set((state) => {
+          state.isCabling = false;
+
+          const connectedCables: string[] = [];
+
+          const connectedPins: ConnectedPinModel[] = [];
+
+          // FROM - handle cable source
+          switch (cablingSource?.type) {
+            case "cable": // connect new cable to cable source
+              const cableSourceIndex = getCableIndex(cablingSource.id);
+
+              connectedCables.push(state.cables[cableSourceIndex].id);
+
+              // add connected cable to cable source
+              state.cables[cableSourceIndex].connectedCableIds.push(cablingSource!.newCableId);
+              break;
+
+            case "pin":
+              const componentSourceIndex = getComponentIndex(cablingSource.fromComponentId!);
+              const pinSourceIndex = getPinIndex(cablingSource.id, { componentIndex: componentSourceIndex });
+
+              // add connnected source to pin of component source
+              state.components[componentSourceIndex].pins[pinSourceIndex].connectedSources.push({
+                cableId: cablingSource.newCableId,
+                connectedBy: "from",
+              });
+
+              connectedPins.push({
+                id: state.components[componentSourceIndex].pins[pinSourceIndex].id,
+                componentId: state.components[componentSourceIndex].id,
+              });
+              break;
+          }
+
+          // TO - handle cable target
+          switch (targetInfo.targetType) {
+            case "cable": // connect new cable to cable target
+              const cableTargetIndex = getCableIndex(targetInfo.id);
+
+              connectedCables.push(state.cables[cableTargetIndex].id);
+
+              // add connected cable to cable target
+              state.cables[cableTargetIndex].connectedCableIds.push(cablingSource!.newCableId);
+              break;
+
+            case "pin":
+              const componentTargetIndex = getComponentIndex(targetInfo.componentId!);
+              const pinTargetIndex = getPinIndex(targetInfo.id, { componentIndex: componentTargetIndex });
+
+              // add connect souce to pin of component target
+              state.components[componentTargetIndex].pins[pinTargetIndex].connectedSources.push({
+                cableId: cablingSource!.newCableId,
+                connectedBy: "to",
+              });
+
+              connectedPins.push({
+                id: state.components[componentTargetIndex].pins[pinTargetIndex].id,
+                componentId: state.components[componentTargetIndex].id,
+              });
+              break;
+          }
+
+          //handle if from and to componentType is pin
+          //insert from pin and to pin into connectedPins
+          state.cables.push({
+            id: cablingSource?.newCableId!,
+            from: cablingFrom!,
+            to: cablingTo!,
+            connectedCableIds: connectedCables,
+            connectedPins: connectedPins,
           });
         });
 
-        state.components.splice(componentIndex, 1);
-      });
+        resetBoardActivities();
+      },
 
-      closeFrame();
-    },
+      removeCable: (cableId: string) => {},
 
-    onPinConnected: (componentId: string, source: ConnectedSourceModel) => {},
+      getCablingPos: () => {
+        const { cablingFrom, cablingTo } = get();
 
-    onComponentEvent: (componentId: string, event: ComponentEventType) => {},
+        const pos: number[] = [];
 
-    updateComponentInfo: (componentId, data) => {
-      const { components, updateComponentConnectedCables, getComponentIndex } = get();
+        if (!cablingFrom) return pos;
 
-      const componentIndex = getComponentIndex(componentId);
+        pos.push(cablingFrom.x, cablingFrom.y);
 
-      let updatedComponent = components[componentIndex];
+        if (!cablingTo) return pos;
 
-      updatedComponent = {
-        ...updatedComponent,
-        displayName: data.displayName ?? updatedComponent.displayName,
-        pos: data.pos ?? updatedComponent.pos,
-      };
+        pos.push(cablingTo.x, cablingTo.y);
 
-      set((state) => {
-        state.components[componentIndex] = updatedComponent;
-      });
+        return pos;
+      },
 
-      updateComponentConnectedCables(updatedComponent.id, true); // this only update from engine but the state is not updated
-    },
+      // *** ComponentFrameState ***
+      frameComponentId: undefined,
+      isFrameVisible: false,
 
-    updateComponentConnectedCables: (componentId, updateState = false) => {
-      const { engine, cables, getComponent, getCableIndex } = get();
+      openFrame: (componentId: string) => {
+        const { frameComponentId, isCabling, mode } = get();
 
-      const component = getComponent(componentId);
+        if (isCabling || mode == "running" || mode == "removing") return;
 
-      for (let i = 0; i < component.pins.length; i++) {
-        const pin = component.pins[i];
+        if (frameComponentId == componentId) return;
 
-        if (pin.connectedSources.length == 0) continue;
+        set((state) => {
+          state.showGridPoint = false;
 
-        for (let j = 0; j < pin.connectedSources.length; j++) {
-          const connectedSource = pin.connectedSources[j];
+          state.isFrameVisible = true;
+          state.frameComponentId = componentId;
+        });
+      },
 
-          const cableIndex = getCableIndex(connectedSource.cableId);
+      closeFrame: () => {
+        set((state) => {
+          state.showGridPoint = true;
 
-          const pinPos = engine.getPinPos(pin.id);
+          state.isFrameVisible = false;
+          state.frameComponentId = undefined;
+        });
+      },
 
-          const cable = engine.getComponent(cables[cableIndex].id)! as Konva.Line;
-          const cablePoints = cable.points();
+      // *** ComponentsState ***
+      components: [],
 
-          switch (connectedSource.connectedBy) {
-            case "from":
-              cable.points([pinPos.x, pinPos.y, cablePoints[2], cablePoints[3]]);
-              break;
+      addComponent: (newComponent: ComponentModel) => {
+        const { resetBoardActivities, mode } = get();
 
-            case "to":
-              cable.points([cablePoints[0], cablePoints[1], pinPos.x, pinPos.y]);
-              break;
-          }
+        if (mode == "running" || mode == "removing") return;
 
-          if (updateState) {
-            set((state) => {
-              state.cables[cableIndex][connectedSource.connectedBy] = pinPos;
+        resetBoardActivities();
+
+        set((state) => {
+          state.components.push(newComponent);
+        });
+      },
+
+      removeComponent: (componentId: string) => {
+        const { closeFrame, getComponentIndex, getComponentByIndex, getCableIndex } = get();
+
+        const componentIndex = getComponentIndex(componentId);
+        const component = getComponentByIndex(componentIndex);
+
+        //pinId, cableId[]
+        const connectedCables: Record<string, string[]> = {};
+
+        component.pins.forEach((p) => {
+          p.connectedSources.forEach((cs) => {
+            if (!connectedCables[p.id]) connectedCables[p.id] = [];
+
+            connectedCables[p.id].push(cs.cableId);
+          });
+        });
+
+        set((state) => {
+          const pinIds = Object.keys(connectedCables);
+
+          pinIds.forEach((p) => {
+            connectedCables[p].forEach((c) => {
+              const cableIndex = getCableIndex(c);
+
+              const cpIndex = state.cables[cableIndex].connectedPins!.findIndex((cp) => cp.id == p);
+              state.cables[cableIndex].connectedPins?.splice(cpIndex, 1);
             });
-          }
-        }
-      }
-    },
+          });
 
-    updateComponentState: (componentId, updatedState) => {
-      const { getComponentIndex } = get();
+          state.components.splice(componentIndex, 1);
+        });
 
-      const componentIndex = getComponentIndex(componentId);
+        closeFrame();
+      },
 
-      set((state) => {
-        state.components[componentIndex].state = updatedState as never;
-      });
-    },
+      onPinConnected: (componentId: string, source: ConnectedSourceModel) => {},
 
-    rotateComponent: (componentId, rotateBy) => {
-      const { engine, updateComponentConnectedCables, getComponentIndex } = get();
+      onComponentEvent: (componentId: string, event: ComponentEventType) => {},
 
-      const componentIndex = getComponentIndex(componentId);
+      updateComponentInfo: (componentId, data) => {
+        const { components, updateComponentConnectedCables, getComponentIndex } = get();
 
-      const rotateResult = engine.rotateComponent(componentIndex, rotateBy);
+        const componentIndex = getComponentIndex(componentId);
 
-      console.log(rotateResult);
+        let updatedComponent = components[componentIndex];
 
-      set((state) => {
-        state.components[componentIndex].pos = {
-          x: rotateResult.x,
-          y: rotateResult.y,
+        updatedComponent = {
+          ...updatedComponent,
+          displayName: data.displayName ?? updatedComponent.displayName,
+          pos: data.pos ?? updatedComponent.pos,
         };
 
-        state.components[componentIndex].rotation = rotateResult.rotation;
-      });
+        set((state) => {
+          state.components[componentIndex] = updatedComponent;
+        });
 
-      updateComponentConnectedCables(componentId);
-    },
+        updateComponentConnectedCables(updatedComponent.id, true); // this only update from engine but the state is not updated
+      },
 
-    // *** BoardEvent ***
-    boardMouseDownHandler: (_) => {
-      document.getElementById("circuit_board")?.focus();
+      updateComponentConnectedCables: (componentId, updateState = false) => {
+        const { engine, cables, getComponent, getCableIndex } = get();
 
-      const { engine, onStartCabling } = get();
+        const component = getComponent(componentId);
 
-      const targetInfo = engine.getPointerTargetInfo();
+        for (let i = 0; i < component.pins.length; i++) {
+          const pin = component.pins[i];
 
-      onStartCabling(targetInfo);
-    },
+          if (pin.connectedSources.length == 0) continue;
 
-    boardMouseUpHandler: (_) => {
-      const { engine, onStopCabling } = get();
+          for (let j = 0; j < pin.connectedSources.length; j++) {
+            const connectedSource = pin.connectedSources[j];
 
-      const targetInfo = engine.getPointerTargetInfo();
+            const cableIndex = getCableIndex(connectedSource.cableId);
 
-      onStopCabling(targetInfo);
-    },
+            const pinPos = engine.getPinPos(pin.id);
 
-    boardMouseMoveHandler: (_) => {
-      const { engine, setPointerPos, onCabling, __setPointerTargetInfo } = get();
+            const cable = engine.getComponent(cables[cableIndex].id)! as Konva.Line;
+            const cablePoints = cable.points();
 
-      const stage = engine.getStage();
+            switch (connectedSource.connectedBy) {
+              case "from":
+                cable.points([pinPos.x, pinPos.y, cablePoints[2], cablePoints[3]]);
+                break;
 
-      if (stage == null) return;
+              case "to":
+                cable.points([cablePoints[0], cablePoints[1], pinPos.x, pinPos.y]);
+                break;
+            }
 
-      const pos = stage.getPointerPosition();
+            if (updateState) {
+              set((state) => {
+                state.cables[cableIndex][connectedSource.connectedBy] = pinPos;
+              });
+            }
+          }
+        }
+      },
 
-      __setPointerTargetInfo();
+      updateComponentState: (componentId, updatedState) => {
+        const { getComponentIndex } = get();
 
-      if (pos == null) return;
+        const componentIndex = getComponentIndex(componentId);
 
-      setPointerPos(pos);
+        set((state) => {
+          state.components[componentIndex].state = updatedState as never;
+        });
+      },
 
-      onCabling();
-    },
+      rotateComponent: (componentId, rotateBy) => {
+        const { engine, updateComponentConnectedCables, getComponentIndex } = get();
 
-    boardDragMoveHandler: (_) => {
-      const { engine, setPointerPos } = get();
+        const componentIndex = getComponentIndex(componentId);
 
-      const pos = engine.getStage().getPointerPosition();
+        const rotateResult = engine.rotateComponent(componentIndex, rotateBy);
 
-      if (pos == null) return;
+        console.log(rotateResult);
 
-      setPointerPos(pos);
-    },
+        set((state) => {
+          state.components[componentIndex].pos = {
+            x: rotateResult.x,
+            y: rotateResult.y,
+          };
 
-    rootDragOverHandler: (e) => {
-      const { boardInfo, setPointerPos } = get();
+          state.components[componentIndex].rotation = rotateResult.rotation;
+        });
 
-      // const dropPos = calculateClosetGrid({
-      //   boardInfo: boardInfo,
-      //   pos: {
-      //     x: e.layerX,
-      //     y: e.layerY,
-      //   },
-      // });
+        updateComponentConnectedCables(componentId);
+      },
 
-      setPointerPos({
-        x: e?.layerX,
-        y: e?.layerY,
-      });
-    },
+      // *** BoardEvent ***
+      boardMouseDownHandler: (_) => {
+        document.getElementById("circuit_board")?.focus();
 
-    rootDropHandler: (e) => {
-      e.preventDefault();
+        const { engine, onStartCabling } = get();
 
-      const { engine, mode } = get();
+        const targetInfo = engine.getPointerTargetInfo();
 
-      if (mode == "running") return;
+        onStartCabling(targetInfo);
+      },
 
-      const payloadRaw = e.dataTransfer?.getData("dragData");
+      boardMouseUpHandler: (_) => {
+        const { engine, onStopCabling } = get();
 
-      if (payloadRaw == undefined) return;
+        const targetInfo = engine.getPointerTargetInfo();
 
-      const payload = parseDragPayload<CollectionModel>(payloadRaw);
+        onStopCabling(targetInfo);
+      },
 
-      const dropPos = engine.calculateClosetGrid({
-        x: e.layerX,
-        y: e.layerY,
-      });
+      boardMouseMoveHandler: (_) => {
+        const { engine, setPointerPos, onCabling, setPointerTargetInfo } = get();
 
-      switch (payload.source) {
-        case "collection":
-          CircuitBoard.CreateComponent({ type: payload.payload.type, pos: dropPos });
-          break;
-      }
-    },
+        const stage = engine.getStage();
 
-    componentClickHandler: (componentId) => {
-      const { frameComponentId, openFrame, isCabling, mode } = get();
+        if (stage == null) return;
 
-      if (isCabling || mode == "running") return;
+        const pos = stage.getPointerPosition();
 
-      if (frameComponentId != componentId) openFrame(componentId);
-    },
+        if (pos == null) return;
 
-    componentDragMoveHandler: (componentId) => {
-      const { engine, updateComponentConnectedCables, mode } = get();
+        setPointerPos(pos);
 
-      if (mode == "running") return;
+        setPointerTargetInfo();
 
-      const componentPos = engine.getComponentPos(componentId);
-      const gridPos = engine.calculateClosetGrid(componentPos);
+        onCabling();
+      },
 
-      engine.getComponent(componentId)?.setPosition(gridPos);
-      updateComponentConnectedCables(componentId);
-    },
+      boardDragMoveHandler: (_) => {
+        const { engine, setPointerPos } = get();
 
-    componentDragEndHandler: (componentId) => {
-      const { engine, updateComponentInfo, mode } = get();
+        const pos = engine.getStage().getPointerPosition();
 
-      if (mode == "running") return;
+        if (pos == null) return;
 
-      const componentPos = engine.getComponentPos(componentId);
-      const gridPos = engine.calculateClosetGrid(componentPos);
+        setPointerPos(pos);
+      },
 
-      engine.getComponent(componentId)?.setPosition(gridPos);
+      rootDragOverHandler: (e) => {
+        const { boardInfo, setPointerPos } = get();
 
-      updateComponentInfo(componentId, { pos: gridPos });
-    },
+        // const dropPos = calculateClosetGrid({
+        //   boardInfo: boardInfo,
+        //   pos: {
+        //     x: e.layerX,
+        //     y: e.layerY,
+        //   },
+        // });
 
-    pinMouseUpHandler: (_) => {},
-  }))
+        setPointerPos({
+          x: e?.layerX,
+          y: e?.layerY,
+        });
+      },
+
+      rootDropHandler: (e) => {
+        e.preventDefault();
+
+        const { engine, mode } = get();
+
+        if (mode == "running" || mode == "removing") return;
+
+        const payloadRaw = e.dataTransfer?.getData("dragData");
+
+        if (payloadRaw == undefined) return;
+
+        const payload = parseDragPayload<CollectionModel>(payloadRaw);
+
+        const dropPos = engine.calculateClosetGrid({
+          x: e.layerX,
+          y: e.layerY,
+        });
+
+        switch (payload.source) {
+          case "collection":
+            CircuitBoard.CreateComponent({ type: payload.payload.type, pos: dropPos });
+            break;
+        }
+      },
+
+      componentClickHandler: (componentId) => {
+        const { openFrame } = get();
+
+        openFrame(componentId);
+      },
+
+      componentDragMoveHandler: (componentId) => {
+        const { engine, updateComponentConnectedCables, mode } = get();
+
+        if (mode == "running" || mode == "removing") return;
+
+        const componentPos = engine.getComponentPos(componentId);
+        const gridPos = engine.calculateClosetGrid(componentPos);
+
+        engine.getComponent(componentId)?.setPosition(gridPos);
+        updateComponentConnectedCables(componentId);
+      },
+
+      componentDragEndHandler: (componentId) => {
+        const { engine, updateComponentInfo, mode } = get();
+
+        if (mode == "running" || mode == "removing") return;
+
+        const componentPos = engine.getComponentPos(componentId);
+        const gridPos = engine.calculateClosetGrid(componentPos);
+
+        engine.getComponent(componentId)?.setPosition(gridPos);
+
+        updateComponentInfo(componentId, { pos: gridPos });
+      },
+
+      pinMouseUpHandler: (_) => {}    
+    }))
+  )
 );
 
 export default useCircuitBoard;

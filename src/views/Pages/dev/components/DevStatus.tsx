@@ -19,7 +19,7 @@ const DevStatus = () => {
         </div>
         <div className="flex flex-row">
           <span className="w-[20%]">Target Info</span>
-          <div className="w-[80%] break-all text-sm text-gray-600">{JSON.stringify(circuitBoard.__pointerTargetInfo)}</div>
+          <div className="w-[80%] break-all text-sm text-gray-600">{JSON.stringify(circuitBoard.pointerTargetInfo)}</div>
         </div>
       </div>
     </div>

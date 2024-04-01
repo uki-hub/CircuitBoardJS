@@ -17,6 +17,7 @@ const CircuitBoard = () => {
 
   const stageRef = useRef<Konva.Stage>(null);
 
+  // BOARD INITIAL
   useEffect(() => {
     engine.setStage(stageRef.current!);
 
@@ -25,6 +26,27 @@ const CircuitBoard = () => {
     stageRef.current?.container().addEventListener("drop", rootDropHandler);
 
     stageRef.current?.container().addEventListener("dragover", rootDragOverHandler);
+
+    // listen to state.mode changes
+    useCircuitBoard.subscribe(
+      (state) => state.mode,
+      (mode) => {
+        const container = engine.getStage().container();
+        switch (mode) {
+          case "editing":
+            container.className = "cursor-editing";
+            break;
+
+          case "removing":
+            container.className = "cursor-removing";
+            break;
+
+          case "running":
+            container.className = "cursor-running";
+            break;
+        }
+      }
+    );
   }, []);
 
   return (

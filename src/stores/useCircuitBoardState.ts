@@ -26,7 +26,7 @@ export interface BoardState {
   mode: BoardModeType;
   boardInfo: BoardInfoModel;
   resetBoardActivities: () => void;
-  
+
   editMode: () => void;
 
   runMode: () => void;
@@ -38,10 +38,10 @@ export interface BoardState {
 
 export interface PointerState {
   pointerPos: PositionModel;
-  __pointerTargetInfo?: PointerTargetInfoModel;
+  pointerTargetInfo?: PointerTargetInfoModel;
 
   setPointerPos: (pos: PositionModel) => void;
-  __setPointerTargetInfo: () => void;
+  setPointerTargetInfo: () => void;
 }
 
 export interface GridPointState {
@@ -99,6 +99,10 @@ export interface Events {
   componentDragEndHandler: (componentId: string) => void;
 
   pinMouseUpHandler: ({ pinId, componentId }: { pinId: string; componentId: string }) => void;
+
+  // move clickHandler function in BaseComponent in here 
+  // removingComponentClickHandler: (componentId: string) => void;
+  // runningComponentClickHandler: (componentId: string) => void;
 }
 
 type CircuitBoardState = EngineState &

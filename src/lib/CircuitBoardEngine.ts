@@ -6,7 +6,7 @@ import useCircuitBoard from "../stores/useCircuitBoard";
 import { ComponentType, RotateByType } from "../models/_Types";
 import Konva from "konva";
 import RotationModel from "../models/RotationModel";
-  
+
 class CircuitBoardEngine {
   // PRIVATE PROPERTY
   #_stage!: Konva.Stage;
@@ -100,18 +100,10 @@ class CircuitBoardEngine {
     return posResult;
   };
 
-  getPointerTargetInfo = (): PointerTargetInfoModel => {
+  getPointerTargetInfo = (props?: { usePointerPos: boolean }): PointerTargetInfoModel => {
     const { gridPointPos, pointerPos } = useCircuitBoard.getState();
 
-    let targetInfo: PointerTargetInfoModel;
-
-    //by grid
-    targetInfo = this.#_getTargetByPos(gridPointPos);
-
-    // // by pointer
-    // if (targetInfo.targetType == "board") targetInfo = _getTargetByPos(stage, pointerPos);
-
-    return targetInfo;
+    return this.#_getTargetByPos(props?.usePointerPos ? pointerPos : gridPointPos);
   };
 
   getComponent = (id: string) => this.#_stage.findOne(`#${id}`);

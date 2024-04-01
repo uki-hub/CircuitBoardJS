@@ -28,7 +28,16 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
   runningEvents,
   prompts,
 }: BaseComponentProps<S, P>) => {
-  const { mode, frameComponentId, componentClickHandler, componentDragMoveHandler, componentDragEndHandler, updateComponentState } = useCircuitBoard(
+  const {
+    mode,
+    frameComponentId,
+    componentClickHandler,
+    componentDragMoveHandler,
+    componentDragEndHandler,
+    updateComponentState,
+    pointerTargetInfo,
+    removeComponent,
+  } = useCircuitBoard(
     useShallow((state) => ({
       mode: state.mode,
       frameComponentId: state.frameComponentId,
@@ -37,6 +46,8 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
       componentDragEndHandler: state.componentDragEndHandler,
       updateComponentState: state.updateComponentState,
       rotateComponent: state.rotateComponent,
+      pointerTargetInfo: state.pointerTargetInfo,
+      removeComponent: state.removeComponent,
     }))
   );
 
@@ -53,6 +64,7 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
         break;
 
       case "removing":
+        removeComponent(id);
         break;
 
       case "running":
@@ -63,12 +75,15 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
 
   useEffect(() => console.log(`${id} rendering...`), [id == frameComponentId]);
 
+  const isRemoving = (pointerTargetInfo?.id == id || pointerTargetInfo?.componentId == id) && mode == "removing";
+
   return (
     <Group
       componentType="component"
       id={id}
       draggable={showFrame}
       {...pos}
+      opacity={isRemoving ? 0.5 : 1}
       onDragMove={dragMoveHandler}
       onDragEnd={dragEndHandler}
       onClick={clickHandler}

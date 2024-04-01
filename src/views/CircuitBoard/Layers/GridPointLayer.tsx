@@ -12,7 +12,7 @@ const GridPointLayer = () => {
     }))
   );
 
-  if (!showGridPoint || mode == "running") return <></>;
+  if (!showGridPoint || mode == "running" || mode == "removing") return <></>;
 
   return (
     <Layer>

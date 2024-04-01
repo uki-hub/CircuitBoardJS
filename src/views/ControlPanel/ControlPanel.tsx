@@ -44,10 +44,10 @@ const ControlPanel = () => {
             RUN
           </div>
           <div
-            onClick={remove}
+            onClick={mode == "editing" ? remove : stopRemove}
             className="w-full px-2 py-1 border rounded cursor-pointer text-center border-gray-300 bg-gray-100 hover:bg-gray-200 active:bg-gray-300"
           >
-            REMOVE
+            {mode == "editing" ? "REMOVE" : "EDIT"}
           </div>
         </div>
       </div>
