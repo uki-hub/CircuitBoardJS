@@ -3,22 +3,24 @@ import useCircuitBoard from "../../stores/useCircuitBoard";
 import CollectionPanel from "../CollectionPanel/CollectionPanel";
 
 const ControlPanel = () => {
-  const { boardInfo, run, stop, isRunning } = useCircuitBoard(
+  const { boardInfo, run, stopRun, remove, stopRemove, mode } = useCircuitBoard(
     useShallow((state) => ({
       boardInfo: state.boardInfo,
-      isRunning: state.isRunning,
-      run: state.run,
-      stop: state.stop,
+      mode: state.mode,
+      run: state.runMode,
+      stopRun: state.stopRunMode,
+      remove: state.removeMode,
+      stopRemove: state.stopRemoveMode,
     }))
   );
 
-  if (isRunning)
+  if (mode == "running")
     return (
       <div style={{ height: boardInfo.height }} className="flex flex-col justify-center items-center w-[250px] select-none bg-gray-100">
         <p className="text-gray-600 mb-2">Circuit is Running</p>
         <div className="flex justify-center items-center gap-2 text-sm text-gray-600">
           <div
-            onClick={stop}
+            onClick={stopRun}
             className="w-full px-2 py-1 border rounded cursor-pointer text-center border-gray-300 bg-gray-100 hover:bg-gray-200 active:bg-gray-300"
           >
             STOP
@@ -41,8 +43,11 @@ const ControlPanel = () => {
           >
             RUN
           </div>
-          <div className="w-full px-2 py-1 border rounded cursor-pointer text-center border-gray-300 bg-gray-100 hover:bg-gray-200 active:bg-gray-300">
-            CLEAR
+          <div
+            onClick={mode == "editing" ? remove : stopRemove}
+            className="w-full px-2 py-1 border rounded cursor-pointer text-center border-gray-300 bg-gray-100 hover:bg-gray-200 active:bg-gray-300"
+          >
+            {mode == "editing" ? "REMOVE" : "EDIT"}
           </div>
         </div>
       </div>

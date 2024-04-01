@@ -28,18 +28,28 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
   runningEvents,
   prompts,
 }: BaseComponentProps<S, P>) => {
-  const { isRunning, frameComponentId, componentClickHandler, componentDragMoveHandler, componentDragEndHandler, updateComponentState } =
-    useCircuitBoard(
-      useShallow((state) => ({
-        isRunning: state.isRunning,
-        frameComponentId: state.frameComponentId,
-        componentClickHandler: state.componentClickHandler,
-        componentDragMoveHandler: state.componentDragMoveHandler,
-        componentDragEndHandler: state.componentDragEndHandler,
-        updateComponentState: state.updateComponentState,
-        rotateComponent: state.rotateComponent,
-      }))
-    );
+  const {
+    mode,
+    frameComponentId,
+    componentClickHandler,
+    componentDragMoveHandler,
+    componentDragEndHandler,
+    updateComponentState,
+    pointerTargetInfo,
+    removeComponent,
+  } = useCircuitBoard(
+    useShallow((state) => ({
+      mode: state.mode,
+      frameComponentId: state.frameComponentId,
+      componentClickHandler: state.componentClickHandler,
+      componentDragMoveHandler: state.componentDragMoveHandler,
+      componentDragEndHandler: state.componentDragEndHandler,
+      updateComponentState: state.updateComponentState,
+      rotateComponent: state.rotateComponent,
+      pointerTargetInfo: state.pointerTargetInfo,
+      removeComponent: state.removeComponent,
+    }))
+  );
 
   const showFrame = id == frameComponentId;
 
@@ -48,14 +58,24 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
   const dragEndHandler = () => componentDragEndHandler(id);
 
   const clickHandler = () => {
-    if (isRunning && runningEvents && runningEvents.click) {
-      updateComponentState(id, runningEvents.click(state));
-    } else {
-      componentClickHandler(id);
+    switch (mode) {
+      case "editing":
+        componentClickHandler(id);
+        break;
+
+      case "removing":
+        removeComponent(id);
+        break;
+
+      case "running":
+        if (runningEvents && runningEvents.click) updateComponentState(id, runningEvents.click(state));
+        break;
     }
   };
 
   useEffect(() => console.log(`${id} rendering...`), [id == frameComponentId]);
+
+  const isRemoving = (pointerTargetInfo?.id == id || pointerTargetInfo?.componentId == id) && mode == "removing";
 
   return (
     <Group
@@ -63,6 +83,7 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
       id={id}
       draggable={showFrame}
       {...pos}
+      opacity={isRemoving ? 0.5 : 1}
       onDragMove={dragMoveHandler}
       onDragEnd={dragEndHandler}
       onClick={clickHandler}
@@ -81,7 +102,7 @@ BaseComponent.CreateBasePrompt = (componentId: string): BaseComponentPromptModel
   const { removeComponent, rotateComponent } = useCircuitBoard.getState();
 
   return {
-    remove: () => {},
+    remove: () => removeComponent(componentId),
     rotate: () => rotateComponent(componentId, 90),
   };
 };

@@ -84,6 +84,8 @@ class CircuitBoardEngine {
 
   setStage = (stage: Konva.Stage) => (this.#_stage = stage);
 
+  //make a function to listen state.mode changes
+
   generateID = (type: ComponentType): string => `${type}.${uuidv4().split("-")[0]}`;
 
   calculateClosetGrid = (pos: PositionModel): PositionModel => {
@@ -98,18 +100,10 @@ class CircuitBoardEngine {
     return posResult;
   };
 
-  getPointerTargetInfo = (): PointerTargetInfoModel => {
+  getPointerTargetInfo = (props?: { usePointerPos: boolean }): PointerTargetInfoModel => {
     const { gridPointPos, pointerPos } = useCircuitBoard.getState();
 
-    let targetInfo: PointerTargetInfoModel;
-
-    //by grid
-    targetInfo = this.#_getTargetByPos(gridPointPos);
-
-    // // by pointer
-    // if (targetInfo.targetType == "board") targetInfo = _getTargetByPos(stage, pointerPos);
-
-    return targetInfo;
+    return this.#_getTargetByPos(props?.usePointerPos ? pointerPos : gridPointPos);
   };
 
   getComponent = (id: string) => this.#_stage.findOne(`#${id}`);

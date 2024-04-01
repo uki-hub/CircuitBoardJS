@@ -14,4 +14,16 @@ type ComponentRunningEventType = "click";
 
 type RotateByType = 0 | 90 | 180 | 270 | 360;
 
-export type { ComponentType, CollectionType, DragSourceType, CableConnectedByType, PinType, ComponentEventType, ComponentRunningEventType, RotateByType };
+type BoardModeType = "editing" | "removing" | "running";
+
+export type {
+  ComponentType,
+  CollectionType,
+  DragSourceType,
+  CableConnectedByType,
+  PinType,
+  ComponentEventType,
+  ComponentRunningEventType,
+  RotateByType,
+  BoardModeType,
+};

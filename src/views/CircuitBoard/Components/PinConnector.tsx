@@ -11,10 +11,11 @@ interface PinConnectorProps {
 }
 
 const PinConnector = ({ componentId, pin }: PinConnectorProps) => {
-  const { boardInfo, pinMouseUpHandler } = useCircuitBoard(
+  const { boardInfo, pinMouseUpHandler, mode } = useCircuitBoard(
     useShallow((state) => ({
       boardInfo: state.boardInfo,
       pinMouseUpHandler: state.pinMouseUpHandler,
+      mode: state.mode,
     }))
   );
 
@@ -34,7 +35,7 @@ const PinConnector = ({ componentId, pin }: PinConnectorProps) => {
       {...pin.pos}
       width={boardInfo.gridSize / 2}
       height={boardInfo.gridSize / 2}
-      fill={hovering ? "pink" : "red"}
+      fill={hovering && mode == "editing" ? "pink" : "red"}
       stroke="black"
       strokeWidth={0.5}
       onMouseMove={() => setHovering(true)}

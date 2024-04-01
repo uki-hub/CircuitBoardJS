@@ -1,3 +1,17 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer utilities {
+  .cursor-editing {
+    cursor: url('/src/assets/images/cursor/editing.png'), auto;
+  }
+
+  .cursor-removing {
+    cursor: url('/src/assets/images/cursor/removing.png'), auto;
+  }
+
+  .cursor-running {
+    cursor: url('/src/assets/images/cursor/running.png'), auto;
+  }
+}
