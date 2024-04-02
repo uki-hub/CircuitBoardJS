@@ -335,7 +335,36 @@ const useCircuitBoard = create(
         resetBoardActivities();
       },
 
-      removeCable: (cableId: string) => {},
+      removeCable: (cableId: string) => {
+        const { cables, components, getCableIndex, getComponentIndex, getPinIndex } = get();
+
+        const deletedCableIndex = getCableIndex(cableId);
+        const deletedCable = cables[deletedCableIndex];
+
+        set((state) => {
+          deletedCable.connectedCableIds.forEach((c) => {
+            const connectedCableIndex = getCableIndex(c);
+            const connectedCables = state.cables[connectedCableIndex].connectedCableIds;
+
+            const deletedConnectedCableIndex = connectedCables.indexOf(deletedCable.id);
+
+            state.cables[connectedCableIndex].connectedCableIds.splice(deletedConnectedCableIndex, 1);
+          });
+
+          deletedCable.connectedPins?.forEach((p) => {
+            const componentIndex = getComponentIndex(p.componentId);
+
+            const pinIndex = getPinIndex(p.id, { componentIndex: componentIndex });
+            const pin = components[componentIndex].pins[pinIndex];
+
+            const deletedConnectedSouceIndex = pin.connectedSources.findIndex((cs) => cs.cableId == deletedCable.id);
+
+            state.components[componentIndex].pins[componentIndex].connectedSources.splice(deletedConnectedSouceIndex, 1);
+          });
+
+          state.cables.splice(deletedCableIndex, 1);
+        });
+      },
 
       getCablingPos: () => {
         const { cablingFrom, cablingTo } = get();
@@ -399,13 +428,13 @@ const useCircuitBoard = create(
       removeComponent: (componentId: string) => {
         const { closeFrame, getComponentIndex, getComponentByIndex, getCableIndex } = get();
 
-        const componentIndex = getComponentIndex(componentId);
-        const component = getComponentByIndex(componentIndex);
+        const deletedComponentIndex = getComponentIndex(componentId);
+        const deletedComponent = getComponentByIndex(deletedComponentIndex);
 
         //pinId, cableId[]
         const connectedCables: Record<string, string[]> = {};
 
-        component.pins.forEach((p) => {
+        deletedComponent.pins.forEach((p) => {
           p.connectedSources.forEach((cs) => {
             if (!connectedCables[p.id]) connectedCables[p.id] = [];
 
@@ -425,7 +454,7 @@ const useCircuitBoard = create(
             });
           });
 
-          state.components.splice(componentIndex, 1);
+          state.components.splice(deletedComponentIndex, 1);
         });
 
         closeFrame();
@@ -645,7 +674,7 @@ const useCircuitBoard = create(
         updateComponentInfo(componentId, { pos: gridPos });
       },
 
-      pinMouseUpHandler: (_) => {}    
+      pinMouseUpHandler: (_) => {},
     }))
   )
 );
