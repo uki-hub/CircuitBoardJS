@@ -13,9 +13,7 @@ const Components = () => {
     }))
   );
 
-  useEffect(() => {
-    console.log("Components rendering...");
-  });
+  useEffect(() => console.log("Components rendering..."), [components.length]);
 
   return (
     <>
@@ -25,7 +23,7 @@ const Components = () => {
         switch (c.type) {
           case "SimpleBox":
             const simpleBoxProps = c as unknown as ComponentModel<SimpleBoxState, SimpleBoxPrompt>;
-          
+
             return <SimpleBox key={key} {...simpleBoxProps} />;
 
           case "Power":

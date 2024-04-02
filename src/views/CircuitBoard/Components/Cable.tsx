@@ -28,25 +28,29 @@ const Cable = ({ data, points }: CableProps) => {
     removeCable(data.id);
   };
 
-  useEffect(() => console.log(`${data.id} rendering...`));
+  const mouseMoveHandler = () => {
+    if (!isRemoving) return;
+
+    setHovering(true);
+  };
+
+  const mouseLeaveHandler = () => {
+    if (!isRemoving) return;
+
+    setHovering(false);
+  };
+
+  useEffect(() => console.log(`${data.id} rendering...`), []);
 
   // const text = props.data.running?.status?.voltage?.toString() ?? "";
 
   // return <Line componentType="cable" id={props.data.id} points={props.points} stroke={"darkorange"} strokeWidth={lineSize + 1} />;
 
   return (
-    <Group onClick={clickHandler}>
+    <Group onClick={clickHandler} onMouseMove={mouseMoveHandler} onMouseLeave={mouseLeaveHandler}>
+      {isRemoving && <Line points={points} stroke={"transparent"} strokeWidth={boardInfo.lineSize + 15} />}
       {isRemoving && hovering && <Line points={points} stroke={"grey"} strokeWidth={boardInfo.lineSize + 10} opacity={0.25} lineCap={"round"} />}
-      <Line
-        componentType="cable"
-        id={data.id}
-        points={points}
-        stroke={"darkorange"}
-        strokeWidth={boardInfo.lineSize + 1}
-        lineCap={"round"}
-        onMouseMove={() => setHovering(true)}
-        onMouseLeave={() => setHovering(false)}
-      />
+      <Line componentType="cable" id={data.id} points={points} stroke={"darkorange"} strokeWidth={boardInfo.lineSize + 1} lineCap={"round"} />
     </Group>
   );
 };

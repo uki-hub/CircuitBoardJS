@@ -1,4 +1,4 @@
-import { PropsWithChildren, useEffect } from "react";
+import { memo, PropsWithChildren, useEffect, useState } from "react";
 import { Group, Rect, Text } from "react-konva";
 import ComponentModel from "../../../models/ComponentModel";
 import BaseComponentStateModel from "../../../models/BaseComponentStateModel";
@@ -28,34 +28,39 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
   runningEvents,
   prompts,
 }: BaseComponentProps<S, P>) => {
-  const {
-    mode,
-    frameComponentId,
-    componentClickHandler,
-    componentDragMoveHandler,
-    componentDragEndHandler,
-    updateComponentState,
-    pointerTargetInfo,
-    removeComponent,
-  } = useCircuitBoard(
-    useShallow((state) => ({
-      mode: state.mode,
-      frameComponentId: state.frameComponentId,
-      componentClickHandler: state.componentClickHandler,
-      componentDragMoveHandler: state.componentDragMoveHandler,
-      componentDragEndHandler: state.componentDragEndHandler,
-      updateComponentState: state.updateComponentState,
-      rotateComponent: state.rotateComponent,
-      pointerTargetInfo: state.pointerTargetInfo,
-      removeComponent: state.removeComponent,
-    }))
-  );
+  const { mode, frameComponentId, componentClickHandler, componentDragMoveHandler, componentDragEndHandler, updateComponentState, removeComponent } =
+    useCircuitBoard(
+      useShallow((state) => ({
+        mode: state.mode,
+        frameComponentId: state.frameComponentId,
+        componentClickHandler: state.componentClickHandler,
+        componentDragMoveHandler: state.componentDragMoveHandler,
+        componentDragEndHandler: state.componentDragEndHandler,
+        updateComponentState: state.updateComponentState,
+        rotateComponent: state.rotateComponent,
+        removeComponent: state.removeComponent,
+      }))
+    );
 
   const showFrame = id == frameComponentId;
+
+  const [hovering, setHovering] = useState(false);
 
   const dragMoveHandler = () => componentDragMoveHandler(id);
 
   const dragEndHandler = () => componentDragEndHandler(id);
+
+  const mouseMoveHandler = () => {
+    if (!isRemoving) return;
+
+    setHovering(true);
+  };
+
+  const mouseLeaveHandler = () => {
+    if (!isRemoving) return;
+
+    setHovering(false);
+  };
 
   const clickHandler = () => {
     switch (mode) {
@@ -73,9 +78,9 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
     }
   };
 
-  useEffect(() => console.log(`${id} rendering...`), [id == frameComponentId]);
+  useEffect(() => console.log(`${id} rendering...`), []);
 
-  const isRemoving = (pointerTargetInfo?.id == id || pointerTargetInfo?.componentId == id) && mode == "removing";
+  const isRemoving = mode == "removing";
 
   return (
     <Group
@@ -83,10 +88,12 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
       id={id}
       draggable={showFrame}
       {...pos}
-      opacity={isRemoving ? 0.5 : 1}
+      opacity={isRemoving && hovering ? 0.5 : 1}
+      onClick={clickHandler}
       onDragMove={dragMoveHandler}
       onDragEnd={dragEndHandler}
-      onClick={clickHandler}
+      onMouseMove={mouseMoveHandler}
+      onMouseLeave={mouseLeaveHandler}
     >
       <Group rotation={rotation}>
         {children}
