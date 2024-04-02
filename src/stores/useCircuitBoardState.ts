@@ -100,7 +100,7 @@ export interface Events {
 
   pinMouseUpHandler: ({ pinId, componentId }: { pinId: string; componentId: string }) => void;
 
-  // move clickHandler function in BaseComponent in here 
+  // move clickHandler function in BaseComponent to here 
   // removingComponentClickHandler: (componentId: string) => void;
   // runningComponentClickHandler: (componentId: string) => void;
 }
