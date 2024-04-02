@@ -127,6 +127,14 @@ const useCircuitBoard = create(
       // *** BoardState ***
       mode: "editing",
       boardInfo: _defaultBoard,
+
+      clear: () => {
+        set((state) => {
+          state.cables = [];
+          state.components = [];
+        });
+      },
+
       resetBoardActivities: () => {
         //reset all activities
         set((state) => {
