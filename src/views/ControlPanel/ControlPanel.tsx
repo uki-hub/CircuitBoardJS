@@ -3,7 +3,7 @@ import useCircuitBoard from "../../stores/useCircuitBoard";
 import CollectionPanel from "../CollectionPanel/CollectionPanel";
 
 const ControlPanel = () => {
-  const { boardInfo, run, stopRun, remove, stopRemove, mode } = useCircuitBoard(
+  const { boardInfo, mode, run, stopRun, remove, stopRemove, clear } = useCircuitBoard(
     useShallow((state) => ({
       boardInfo: state.boardInfo,
       mode: state.mode,
@@ -11,6 +11,7 @@ const ControlPanel = () => {
       stopRun: state.stopRunMode,
       remove: state.removeMode,
       stopRemove: state.stopRemoveMode,
+      clear: state.clear,
     }))
   );
 
@@ -36,18 +37,28 @@ const ControlPanel = () => {
     <div style={{ height: boardInfo.height }} className="flex flex-col w-[250px] select-none">
       <div className="flex flex-col">
         <p className="px-2 pt-2 text-lg font-semibold">Control</p>
-        <div className="flex gap-2 px-2 text-sm text-gray-600">
-          <div
-            onClick={run}
-            className="w-full px-2 py-1 border rounded cursor-pointer text-center border-gray-300 bg-gray-100 hover:bg-gray-200 active:bg-gray-300"
-          >
-            RUN
+        <div className="flex flex-col gap-3">
+          <div className="flex gap-2 px-2 text-sm text-gray-600">
+            <div
+              onClick={run}
+              className="w-full px-2 py-1 border rounded cursor-pointer text-center border-gray-300 bg-gray-100 hover:bg-gray-200 active:bg-gray-300"
+            >
+              RUN
+            </div>
+            <div
+              onClick={mode == "editing" ? remove : stopRemove}
+              className="w-full px-2 py-1 border rounded cursor-pointer text-center border-gray-300 bg-gray-100 hover:bg-gray-200 active:bg-gray-300"
+            >
+              {mode == "editing" ? "REMOVE" : "EDIT"}
+            </div>
           </div>
-          <div
-            onClick={mode == "editing" ? remove : stopRemove}
-            className="w-full px-2 py-1 border rounded cursor-pointer text-center border-gray-300 bg-gray-100 hover:bg-gray-200 active:bg-gray-300"
-          >
-            {mode == "editing" ? "REMOVE" : "EDIT"}
+          <div className="flex gap-2 px-2 text-sm text-gray-600">
+            <div
+              onClick={clear}
+              className="w-full px-2 py-1 border rounded cursor-pointer text-center border-gray-300 bg-gray-100 hover:bg-gray-200 active:bg-gray-300"
+            >
+              CLEAR
+            </div>
           </div>
         </div>
       </div>
