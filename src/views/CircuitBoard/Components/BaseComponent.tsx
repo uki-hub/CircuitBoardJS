@@ -42,9 +42,11 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
       }))
     );
 
+  const [hovering, setHovering] = useState(false);
+
   const showFrame = id == frameComponentId;
 
-  const [hovering, setHovering] = useState(false);
+  const isRemoving = mode == "removing";
 
   const dragMoveHandler = () => componentDragMoveHandler(id);
 
@@ -62,25 +64,9 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
     setHovering(false);
   };
 
-  const clickHandler = () => {
-    switch (mode) {
-      case "editing":
-        componentClickHandler(id);
-        break;
-
-      case "removing":
-        removeComponent(id);
-        break;
-
-      case "running":
-        if (runningEvents && runningEvents.click) updateComponentState(id, runningEvents.click(state));
-        break;
-    }
-  };
+  const clickHandler = () => componentClickHandler(id);
 
   useEffect(() => console.log(`${id} rendering...`), []);
-
-  const isRemoving = mode == "removing";
 
   return (
     <Group

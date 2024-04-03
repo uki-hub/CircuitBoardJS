@@ -665,9 +665,23 @@ const useCircuitBoard = create(
       },
 
       componentClickHandler: (componentId) => {
-        const { openFrame } = get();
+        const { mode, openFrame, removeComponent, updateComponentState, getComponent } = get();
 
-        openFrame(componentId);
+        switch (mode) {
+          case "editing":
+            openFrame(componentId);
+            break;
+
+          case "removing":
+            removeComponent(componentId);
+            break;
+
+          case "running":
+            const { runningEvents, state } = getComponent(componentId);
+
+            if (runningEvents && runningEvents.click) updateComponentState(componentId, runningEvents.click(state));
+            break;
+        }
       },
 
       componentDragMoveHandler: (componentId) => {

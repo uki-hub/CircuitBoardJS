@@ -104,10 +104,6 @@ export interface Events {
   componentDragEndHandler: (componentId: string) => void;
 
   pinMouseUpHandler: ({ pinId, componentId }: { pinId: string; componentId: string }) => void;
-
-  // move clickHandler function in BaseComponent to here
-  // removingComponentClickHandler: (componentId: string) => void;
-  // runningComponentClickHandler: (componentId: string) => void;
 }
 
 type CircuitBoardState = EngineState &
