@@ -166,16 +166,26 @@ const useCircuitBoard = create(
       },
 
       runMode: () => {
+        const { components } = get();
+
+        const initialStates = components.map((c) => c.state);
+
         set((state) => {
           state.mode = "running";
+          state.initialComponentStates = initialStates;
         });
 
         CircuitRunner();
       },
       stopRunMode: () => {
-        const { editMode } = get();
+        const { initialComponentStates } = get();
 
-        editMode();
+        set((state) => {
+          state.mode = "editing";
+          for (let i = 0; i < state.components.length; i++) {
+            state.components[i].state = initialComponentStates[i] as never;
+          }
+        });
       },
 
       // *** PointerState ***
@@ -562,7 +572,10 @@ const useCircuitBoard = create(
         updateComponentConnectedCables(componentId);
       },
 
-      // *** BoardEvent ***
+      // *** RunningState ***
+      initialComponentStates: [],
+
+      // *** Events ***
       boardMouseDownHandler: (_) => {
         document.getElementById("circuit_board")?.focus();
 

@@ -86,6 +86,10 @@ export interface ComponentsState {
   rotateComponent: (componentId: string, rotateBy: RotateByType) => void;
 }
 
+export interface RunningState {
+  initialComponentStates: BaseComponentStateModel[];
+}
+
 export interface Events {
   rootDragOverHandler: (e: DragEvent) => void;
   rootDropHandler: (e: DragEvent) => void;
@@ -114,6 +118,7 @@ type CircuitBoardState = EngineState &
   GridPointState &
   ComponentFrameState &
   ComponentsState &
+  RunningState &
   Events;
 
 export default CircuitBoardState;
