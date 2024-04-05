@@ -2,7 +2,9 @@ import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { CollectionType } from "../models/_Types";
 import CollectionModel from "../models/CollectionModel";
-import switchOff from "../assets/collections/switch_on.png";
+import SimpleBox from "../assets/collections/SimpleBox.png";
+import Switch from "../assets/collections/switch.gif";
+import Led from "../assets/collections/led.gif";
 
 interface collectionState {
   collections: Record<CollectionType, CollectionModel>;
@@ -14,7 +16,7 @@ const useCollection = create(
       SimpleBox: {
         type: "SimpleBox",
         displayName: "Simple Box",
-        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/archive/e/ee/20130130060659%21Resistor_symbol_America.svg",
+        imageUrl: SimpleBox,
       },
       Power: {
         type: "Power",
@@ -24,7 +26,12 @@ const useCollection = create(
       Switch: {
         type: "Switch",
         displayName: "Switch",
-        imageUrl: switchOff,
+        imageUrl: Switch,
+      },
+      LED: {
+        type: "LED",
+        displayName: "LED",
+        imageUrl: Led,
       },
     },
   }))

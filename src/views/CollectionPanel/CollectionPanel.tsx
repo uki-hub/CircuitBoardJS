@@ -12,12 +12,6 @@ const CollectionPanel = () => {
       {keys.map((k) => (
         <CollectionItem key={k} data={collections[k as CollectionType]} />
       ))}
-      {keys.map((k) => (
-        <CollectionItem key={k} data={collections[k as CollectionType]} />
-      ))}
-      {keys.map((k) => (
-        <CollectionItem key={k} data={collections[k as CollectionType]} />
-      ))}
     </div>
   );
 };

@@ -17,7 +17,7 @@ import { subscribeWithSelector } from "zustand/middleware";
 const _defaultBoard: BoardInfoModel = {
   width: 800,
   height: 600,
-  gridSize: 20,
+  gridSize: 20, //if this changed then u need to change the whole component collection dimension 
   lineSize: 1,
 };
 

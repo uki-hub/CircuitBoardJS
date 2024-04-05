@@ -1,6 +1,6 @@
 type ComponentType = "board" | "cable" | "component" | "pin" | "frame";
 
-type CollectionType = "SimpleBox" | "Power" | "Switch";
+type CollectionType = "SimpleBox" | "Power" | "Switch" | "LED";
 
 type DragSourceType = "collection";
 

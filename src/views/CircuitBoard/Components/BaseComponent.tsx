@@ -24,23 +24,21 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
   children,
   height,
   width,
-  state,
-  runningEvents,
+  offsetPos,
   prompts,
 }: BaseComponentProps<S, P>) => {
-  const { mode, frameComponentId, componentClickHandler, componentDragMoveHandler, componentDragEndHandler, updateComponentState, removeComponent } =
-    useCircuitBoard(
-      useShallow((state) => ({
-        mode: state.mode,
-        frameComponentId: state.frameComponentId,
-        componentClickHandler: state.componentClickHandler,
-        componentDragMoveHandler: state.componentDragMoveHandler,
-        componentDragEndHandler: state.componentDragEndHandler,
-        updateComponentState: state.updateComponentState,
-        rotateComponent: state.rotateComponent,
-        removeComponent: state.removeComponent,
-      }))
-    );
+  const { mode, frameComponentId, componentClickHandler, componentDragMoveHandler, componentDragEndHandler } = useCircuitBoard(
+    useShallow((state) => ({
+      mode: state.mode,
+      frameComponentId: state.frameComponentId,
+      componentClickHandler: state.componentClickHandler,
+      componentDragMoveHandler: state.componentDragMoveHandler,
+      componentDragEndHandler: state.componentDragEndHandler,
+      updateComponentState: state.updateComponentState,
+      rotateComponent: state.rotateComponent,
+      removeComponent: state.removeComponent,
+    }))
+  );
 
   const [hovering, setHovering] = useState(false);
 
@@ -84,9 +82,16 @@ const BaseComponent = <S extends BaseComponentStateModel = never, P extends Base
       <Group rotation={rotation}>
         {children}
         <PinConnector.fromArray componentId={id} pins={pins} />
-        <Frame show={showFrame} prompts={prompts(id)} componentHeight={height} componentWidth={width} componentRotation={rotation} />
+        <Frame show={showFrame} prompts={prompts(id)} componentHeight={height} componentWidth={width} componentOffsetPos={offsetPos} />
       </Group>
-      <Prompts show={showFrame} prompts={prompts(id)} componentHeight={height} componentWidth={width} componentRotation={rotation} />
+      <Prompts
+        show={showFrame}
+        prompts={prompts(id)}
+        componentHeight={height}
+        componentWidth={width}
+        componentRotation={rotation}
+        componentOffsetPos={offsetPos}
+      />
     </Group>
   );
 };

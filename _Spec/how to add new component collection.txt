@@ -1,0 +1,10 @@
+how to add new component collection
+1.  add new type to CollectionType in [_Types.ts]
+2.  add new case to CircuitBoard.CreateComponent in [CircuitBoard.tsx]
+3.  add new case to Components.forEach in [Components.tsx]
+
+Note:
+dont forget to add componentType="component" props to childern inside BaseComponent Element e.g
+<BaseComponent<SimpleBoxState, SimpleBoxPrompt> {...props} type="SimpleBox" displayName="SimpleBox">
+  <Rect componentType="component" id={props.id} width={40} height={40} fill={props.state.active ? "green" : "black"} />
+</BaseComponent>

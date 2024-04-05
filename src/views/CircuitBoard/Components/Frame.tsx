@@ -1,16 +1,16 @@
 import { Rect } from "react-konva";
 import useCircuitBoard from "../../../stores/useCircuitBoard";
-import { RotateByType } from "../../../models/_Types";
+import PositionModel from "../../../models/PositionModel";
 
 interface FrameProps extends React.PropsWithChildren {
   show: boolean;
   componentWidth: number;
   componentHeight: number;
-  componentRotation: RotateByType;
+  componentOffsetPos?: PositionModel;
   prompts: Record<string, any>;
 }
 
-const Frame = ({ show, componentHeight, componentWidth, componentRotation }: FrameProps) => {
+const Frame = ({ show, componentHeight, componentWidth, componentOffsetPos }: FrameProps) => {
   if (!show) return <></>;
 
   const { boardInfo, closeFrame } = useCircuitBoard.getState();
@@ -23,8 +23,8 @@ const Frame = ({ show, componentHeight, componentWidth, componentRotation }: Fra
   let xFrame = 0;
   let yFrame = 0;
 
-  xFrame -= boardInfo.gridSize / 2;
-  yFrame -= boardInfo.gridSize / 2;
+  xFrame -= boardInfo.gridSize / 2 + -(componentOffsetPos?.x ?? 0);
+  yFrame -= boardInfo.gridSize / 2 + -(componentOffsetPos?.y ?? 0);
 
   return <Rect componentType="frame" x={xFrame} y={yFrame} width={w} height={h} stroke="blue" strokeWidth={0.5} onClick={closeFrame} />;
 };

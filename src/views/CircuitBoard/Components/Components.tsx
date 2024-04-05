@@ -5,6 +5,7 @@ import ComponentModel from "../../../models/ComponentModel";
 import { useEffect } from "react";
 import Power, { PowerPrompt, PowerState } from "../Collections/Power";
 import Switch, { SwitchPrompt, SwitchState } from "../Collections/Switch";
+import LED from "../Collections/LED";
 
 const Components = () => {
   const { components } = useCircuitBoard(
@@ -35,8 +36,11 @@ const Components = () => {
             const swtichProps = c as unknown as ComponentModel<SwitchState, SwitchPrompt>;
 
             return <Switch key={key} {...swtichProps} />;
-          default:
-            break;
+
+          case "LED":
+            const LEDProps = c as unknown as ComponentModel<SwitchState, SwitchPrompt>;
+
+            return <LED key={key} {...LEDProps} />;
         }
       })}
     </>

@@ -11,6 +11,7 @@ import PositionModel from "../../models/PositionModel";
 import ComponentModel from "../../models/ComponentModel";
 import Power from "./Collections/Power";
 import Switch from "./Collections/Switch";
+import LED from "./Collections/LED";
 
 const CircuitBoard = () => {
   const { engine, boardInfo, rootDropHandler, rootDragOverHandler } = useCircuitBoard.getState();
@@ -78,6 +79,10 @@ CircuitBoard.CreateComponent = ({ type, pos }: CircuitBoardCreateComponentProps)
 
     case "Switch":
       addComponent(Switch.Create({ initialPos: pos }) as unknown as ComponentModel<never, never>);
+      break;
+
+    case "LED":
+      addComponent(LED.Create({ initialPos: pos }) as unknown as ComponentModel<never, never>);
       break;
   }
 };

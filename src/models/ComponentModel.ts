@@ -13,6 +13,7 @@ export default interface ComponentModel<S extends BaseComponentStateModel = neve
   width: number;
   height: number;
   pos: PositionModel;
+  offsetPos?: PositionModel;
   rotation: RotateByType;
   pins: PinConnectorModel[];
 
